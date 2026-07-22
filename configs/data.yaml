@@ -1,0 +1,18 @@
+seed: 42
+output_dir: data/processed
+num_train: 400
+num_val: 80
+num_test: 80
+image_size: [768, 512]  # height, width
+doc_types:
+  - id_card
+  - invoice
+  - bank_statement
+tamper_rate: 0.5
+tamper_types:
+  - font_swap
+  - field_paste
+  - jpeg_recompress
+  - copy_move
+  - glare_blur
+noise_aug_rate: 0.35

@@ -1,0 +1,33 @@
+seed: 42
+model_name_or_path: Qwen/Qwen2-VL-2B-Instruct
+output_dir: outputs/lora-qwen2vl-2b
+data_path: data/processed/train.jsonl
+val_path: data/processed/val.jsonl
+
+# LoRA
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+
+# Train
+num_epochs: 2
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 2.0e-4
+warmup_ratio: 0.05
+weight_decay: 0.01
+max_seq_length: 2048
+logging_steps: 10
+save_steps: 100
+eval_steps: 100
+bf16: true
+gradient_checkpointing: true
+max_train_samples: null  # set e.g. 64 for smoke runs
