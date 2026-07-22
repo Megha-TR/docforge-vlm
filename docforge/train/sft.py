@@ -122,10 +122,15 @@ def train_lora(cfg: dict) -> Path:
     global_step = 0
     optim.zero_grad(set_to_none=True)
 
+    # device_map="auto" models have no single .device — use first parameter device
+    input_device = next(model.parameters()).device
+
     for epoch in range(epochs):
         pbar = tqdm(loader, desc=f"epoch {epoch+1}/{epochs}")
         for step, batch in enumerate(pbar):
-            batch = {k: v.to(model.device) if hasattr(v, "to") else v for k, v in batch.items()}
+            batch = {
+                k: v.to(input_device) if hasattr(v, "to") else v for k, v in batch.items()
+            }
             out = model(**batch)
             loss = out.loss / grad_accum
             loss.backward()
@@ -142,6 +147,8 @@ def train_lora(cfg: dict) -> Path:
 
     model.save_pretrained(out_dir)
     processor.save_pretrained(out_dir)
+    if not (out_dir / "adapter_config.json").exists():
+        raise RuntimeError(f"Training finished but adapter_config.json missing in {out_dir}")
     meta = {
         "model_name_or_path": cfg["model_name_or_path"],
         "lora_r": cfg["lora_r"],

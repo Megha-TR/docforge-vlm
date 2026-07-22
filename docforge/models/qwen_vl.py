@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 
@@ -22,10 +23,13 @@ def load_base_model(model_name: str, *, bf16: bool = True, gradient_checkpointin
     )
     if gradient_checkpointing and hasattr(model, "gradient_checkpointing_enable"):
         model.gradient_checkpointing_enable()
+        if hasattr(model, "enable_input_require_grads"):
+            model.enable_input_require_grads()
     return model
 
 
 def attach_lora(model, cfg: dict[str, Any]):
+    """Attach LoRA. Avoids Colab's broken preinstalled torchao by not requiring it."""
     from peft import LoraConfig, get_peft_model
 
     lora_cfg = LoraConfig(
@@ -44,7 +48,16 @@ def attach_lora(model, cfg: dict[str, Any]):
 def load_lora_model(base_name: str, adapter_path: str, *, bf16: bool = True):
     from peft import PeftModel
 
+    adapter = Path(adapter_path)
+    config_file = adapter / "adapter_config.json"
+    if not adapter.is_dir() or not config_file.is_file():
+        raise FileNotFoundError(
+            f"LoRA checkpoint not found at '{adapter.resolve()}'.\n"
+            "Training must finish successfully before eval.\n"
+            "Re-run the train cell and confirm outputs/lora-qwen2vl-2b/adapter_config.json exists."
+        )
+
     base = load_base_model(base_name, bf16=bf16, gradient_checkpointing=False)
-    model = PeftModel.from_pretrained(base, adapter_path)
+    model = PeftModel.from_pretrained(base, str(adapter))
     model.eval()
     return model
