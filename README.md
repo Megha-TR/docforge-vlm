@@ -68,29 +68,6 @@ No git? Bundle for upload: `bash scripts/make_colab_zip.sh`
 
 Expected GPU: **T4 16GB** is enough for Qwen2-VL-2B + LoRA (batch size 1–2, grad accum 8).
 
-## Method (short)
-
-1. **Synthetic documents** — ID cards / invoices / bank-statement-like layouts with known ground-truth fields.
-2. **Tampering operators** — font swap, pasted field, JPEG recompress, copy-move crop, glare/blur overlays.
-3. **Targets** — model outputs JSON: `{fields, is_tampered, tamper_type, confidence, rationale}`.
-4. **Baseline** — zero-shot Qwen2-VL-2B prompts (no training).
-5. **Fine-tune** — LoRA SFT on train split.
-6. **Eval harness** — clean / noisy / adversarial splits; field F1, tamper F1, JSON validity, latency.
-
-## Metrics we report
-
-- Field extraction: exact-match + token-level F1 (per field + micro)
-- Tamper detection: precision / recall / F1
-- Robustness delta: clean → noisy → adversarial drop
-- JSON parse success rate
-- Optional: inference latency (ms/image)
-
-## What to put on your resume (after you run it)
-
-> Fine-tuned Qwen2-VL-2B with LoRA for joint document field extraction and tamper detection; built synthetic forgery operators and an adversarial eval harness; improved tamper F1 from X→Y on hard splits vs zero-shot baseline.
-
-Fill in X/Y from your `outputs/metrics/` tables.
-
 ## Design choices
 
 - **Qwen2-VL-2B** — small enough for T4, strong multimodal baseline, Hugging Face native.
