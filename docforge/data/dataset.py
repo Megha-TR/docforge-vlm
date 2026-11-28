@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import itertools
+import random
 from pathlib import Path
 
 from docforge.data.synthesize import make_sample
@@ -17,13 +19,37 @@ def build_dataset(cfg: dict) -> dict[str, int]:
     tamper_types = cfg["tamper_types"]
     tamper_rate = float(cfg["tamper_rate"])
 
+    noise_aug_rate = float(cfg.get("noise_aug_rate", 0.2))  # fix #12
+
     counts: dict[str, int] = {}
 
-    def generate_split(name: str, n: int, *, force_noise: bool = False, adversarial: bool = False) -> list[dict]:
+    def generate_split(
+        name: str,
+        n: int,
+        *,
+        force_noise: bool = False,
+        adversarial: bool = False,
+        balanced: bool = False,
+    ) -> list[dict]:
         rows = []
+        if not 0 <= tamper_rate <= 1:
+            raise ValueError("tamper_rate must be between 0 and 1")
+        labels = [True] * round(n * tamper_rate) + [False] * (n - round(n * tamper_rate))
+        random.shuffle(labels)
+        # Balance labels independently of the number of manipulation operators.
+        positive_combos = itertools.cycle(itertools.product(doc_types, tamper_types))
+        negative_docs = itertools.cycle(doc_types)
+
         for i in range(n):
-            # balance tamper labels roughly 50/50 when possible
-            force_tamper = True if i % 2 == 0 else False
+            force_tamper = labels[i]
+            if balanced:
+                if force_tamper:
+                    fd, ft = next(positive_combos)
+                else:
+                    fd, ft = next(negative_docs), None
+            else:
+                ft = None
+                fd = None
             sample = make_sample(
                 doc_types=doc_types,
                 image_size=image_size,
@@ -32,6 +58,9 @@ def build_dataset(cfg: dict) -> dict[str, int]:
                 force_tamper=force_tamper,
                 force_noise=force_noise,
                 adversarial=adversarial,
+                noise_aug_rate=noise_aug_rate,
+                force_doc_type=fd,
+                force_tamper_type=ft,
             )
             rel = f"images/{name}_{i:05d}.jpg"
             path = out_dir / rel
@@ -58,11 +87,13 @@ def build_dataset(cfg: dict) -> dict[str, int]:
                 ),
             }
             rows.append(row)
+        if balanced:
+            random.shuffle(rows)
         write_jsonl(out_dir / f"{name}.jsonl", rows)
         counts[name] = len(rows)
         return rows
 
-    generate_split("train", int(cfg["num_train"]))
+    generate_split("train", int(cfg["num_train"]), balanced=True)  # fix #4: balanced train
     generate_split("val", int(cfg["num_val"]))
     generate_split("test_clean", int(cfg["num_test"]))
     generate_split("test_noisy", int(cfg["num_test"]), force_noise=True)

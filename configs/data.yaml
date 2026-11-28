@@ -1,8 +1,8 @@
 seed: 42
 output_dir: data/processed
-num_train: 400
-num_val: 80
-num_test: 80
+num_train: 2000
+num_val: 200
+num_test: 200
 image_size: [768, 512]  # height, width
 doc_types:
   - id_card

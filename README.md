@@ -4,6 +4,17 @@ Research-style project: **LoRA fine-tune an open Vision-Language Model** for KYC
 
 Built as portfolio evidence for applied DL roles (document intelligence, identity verification, VLMs) where API-only / RAG-only projects are not enough.
 
+## Repair status
+
+Training, multimodal collation, synthetic labels, and evaluation have been repaired.
+The repair passed 23 CPU regression tests; a fresh Qwen GPU training and evaluation
+run is still required before reporting improved model accuracy. Historical notebook
+outputs are preserved and describe the earlier code.
+
+- [Repair findings and validation plan](docs/REPAIR_NOTES.md)
+- [GPU repair validation notebook](notebooks/DocForge_Repair_Validation.ipynb)
+- CPU checks: `python -m pip install -e . pytest`, then `python -m pytest -q tests`
+
 ## Why this project
 
 | Capability | What we do |
@@ -34,7 +45,7 @@ docforge-vlm/
 ## Quick start (local CPU — data + smoke eval)
 
 ```bash
-cd "/home/megha-tr/Desktop/ML project"
+cd docforge-vlm
 python -m venv .venv && source .venv/bin/activate
 pip install -e .
 

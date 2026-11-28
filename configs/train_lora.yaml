@@ -16,6 +16,10 @@ target_modules:
   - gate_proj
   - up_proj
   - down_proj
+  # Visual encoder — last attention blocks learn tamper cues
+  - visual.blocks.*.attn.proj
+  - visual.merger.mlp.0
+  - visual.merger.mlp.2
 
 # Train
 num_epochs: 2
@@ -25,6 +29,8 @@ learning_rate: 2.0e-4
 warmup_ratio: 0.05
 weight_decay: 0.01
 max_seq_length: 2048
+min_pixels: 200704  # 256 image tokens with aspect ratio preserved
+max_pixels: 401408  # 512 image tokens; shared with evaluation via saved processor
 logging_steps: 10
 save_steps: 100
 eval_steps: 100

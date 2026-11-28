@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+from fnmatch import fnmatchcase
 
 
 def load_processor(model_name: str):
@@ -10,18 +11,44 @@ def load_processor(model_name: str):
     return AutoProcessor.from_pretrained(model_name, trust_remote_code=True)
 
 
+def resolve_target_modules(model, requested: list[str]) -> list[str]:
+    """Expand explicit globs before PEFT, which treats list items as suffixes."""
+    names = [name for name, _ in model.named_modules() if name]
+    resolved = set()
+    for pattern in requested:
+        matches = [name for name in names if (
+            fnmatchcase(name, pattern) if any(c in pattern for c in '*?[')
+            else name == pattern or name.endswith('.' + pattern)
+        )]
+        if not matches:
+            raise ValueError(f"LoRA target {pattern!r} matched no model modules")
+        resolved.update(matches)
+    if not resolved:
+        raise ValueError("At least one LoRA target is required")
+    return sorted(resolved)
+
+
+def compute_dtype(torch, bf16: bool):
+    if not torch.cuda.is_available():
+        return torch.float32
+    return torch.bfloat16 if bf16 and torch.cuda.is_bf16_supported() else torch.float16
+
+
 def load_base_model(model_name: str, *, bf16: bool = True, gradient_checkpointing: bool = True):
     import torch
     from transformers import Qwen2VLForConditionalGeneration
 
-    dtype = torch.bfloat16 if bf16 and torch.cuda.is_available() else torch.float32
+    dtype = compute_dtype(torch, bf16)
     model = Qwen2VLForConditionalGeneration.from_pretrained(
         model_name,
         torch_dtype=dtype,
         device_map="auto" if torch.cuda.is_available() else None,
         trust_remote_code=True,
     )
+    # PEFT freezes base weights and trains adapters only in resolved targets.
+
     if gradient_checkpointing and hasattr(model, "gradient_checkpointing_enable"):
+        model.config.use_cache = False
         model.gradient_checkpointing_enable()
         if hasattr(model, "enable_input_require_grads"):
             model.enable_input_require_grads()
@@ -29,7 +56,6 @@ def load_base_model(model_name: str, *, bf16: bool = True, gradient_checkpointin
 
 
 def attach_lora(model, cfg: dict[str, Any]):
-    """Attach LoRA. Avoids Colab's broken preinstalled torchao by not requiring it."""
     from peft import LoraConfig, get_peft_model
 
     lora_cfg = LoraConfig(
@@ -37,7 +63,7 @@ def attach_lora(model, cfg: dict[str, Any]):
         lora_alpha=int(cfg["lora_alpha"]),
         lora_dropout=float(cfg["lora_dropout"]),
         bias="none",
-        target_modules=list(cfg["target_modules"]),
+        target_modules=resolve_target_modules(model, list(cfg["target_modules"])),
         task_type="CAUSAL_LM",
     )
     model = get_peft_model(model, lora_cfg)
