@@ -2,7 +2,8 @@
 
 DocForge reads document images with Qwen2-VL, presents structured extraction JSON
 beside the image, compares fields with supplied reference values, and runs
-arithmetic/date consistency checks. It is a document extraction and review prototype.
+arithmetic/date consistency checks. It is an AI-powered document extraction and reference-review prototype for
+KYC-style documents, invoices and bank statements.
 
 ## Run the review interface
 
@@ -57,7 +58,7 @@ Checks require the necessary operands. Missing values produce not_checked.
 These rules verify supplied/extracted values; their correctness does not establish
 OCR accuracy or the integrity of the reference. The initial invoice rule assumes
 subtotal and tax describe the complete total formula, without unmodelled discounts
-or other adjustments. [Detailed rule contracts](docs/DOCUMENT_ISSUES.md).
+or other adjustments. [Detailed workflow and rule contracts](docs/REVIEW_WORKFLOW.md).
 
 ## Validation and limitations
 
@@ -67,10 +68,9 @@ invoice test achieved 96.875% field accuracy on its small seen-clean split. Thes
 are not real-document accuracy estimates or a demonstrated LoRA generalization gain.
 Reference comparison and consistency checks have CPU regression tests.
 
-The current workflow does not use the failed tamper classifiers. Their code,
-notebooks, raw results and Drive backups are retained for reproducibility in the
-[historical experiment archive](docs/archive/README.md). No further GPU training
-is part of this change.
+Historical research notes, configurations and run records are indexed in the
+[experiment archive](docs/archive/README.md). The current workflow focuses on
+extraction, reference comparison and consistency review.
 
 ```bash
 python -m pytest -q tests
@@ -78,10 +78,8 @@ python -m pytest -q tests
 
 ## Current verification
 
-The running local interface has been checked through its API and browser: amount
-mismatch, matching identifiers, arithmetic evidence, missing operands and image
-replacement preserving the reference. Comparison works without a GPU. The new
-Extractor wiring is covered using controlled model responses. A fresh real-Qwen
-run through this interface is pending because Colab refused GPU allocation due
-to usage limits; no paid compute was purchased. Earlier extraction GPU measurements
-remain documented separately and are not a substitute for this pending check.
+The local interface has been checked through its API and browser for reference
+mismatches, matching identifiers, arithmetic evidence, missing operands and image
+replacement preserving the reference. The recorded repository suite has 71 passing
+tests. A fresh real-Qwen invocation through the new interface remains pending;
+see [the verification record](docs/REVIEW_VERIFICATION.md) for the exact scope.

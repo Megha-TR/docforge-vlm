@@ -1,124 +1,59 @@
-# DocForge project handoff — 19 December 2026
+# DocForge: current project status
 
-Current workflow: extraction review, image beside JSON, supplied-reference comparison
-and existing consistency checks. Run scripts/review_app.py. Failed visual/tamper
-experiments are archived in docs/archive/README.md. No new GPU training is planned.
-The sections below retain historical research status; their completion percentages
-do not measure the new review workflow.
+DocForge is a document extraction and reference-review prototype. It uses
+Qwen2-VL to read document images into structured JSON, compares extracted fields
+with supplied expected values, and runs deterministic consistency checks.
 
+## Current workflow
 
-V6 completed 16 diagnostic epochs on T4 but failed its gate: extraction 100%,
-tamper accuracy 8/12, with four false negatives and no false positives.
-V7 completed those extra updates but fell to 50% accuracy and zero tamper recall.
-The current goal is reduced to obvious document issue checking; see DOCUMENT_ISSUES.md.
-Arithmetic/date rules are implemented and tested. The fixed 72-image zero-shot
-visual evaluation failed: all 36 issues were missed. See VISUAL_ISSUE_RESULTS.md. Source changes are on `feat/extraction-first`;
-`main` and its original notebook have not been replaced. GPU artifacts are in
-Google Drive under `MyDrive/DocForge/runs`, outside Git.
+1. Upload an invoice, ID-card or bank-statement image.
+2. Click **Extract and review** to run Qwen inference, or paste saved extraction JSON.
+3. Supply reference JSON for the fields to compare.
+4. Review matches, mismatches, unavailable values and consistency findings beside
+   the document image. Each difference retains the reference and extracted values.
+5. Replace the image to review another version. The reference is retained; old
+   extraction and findings are cleared. Extraction is always button-triggered.
 
-## Historical completion assessment (original scope)
+Run `python scripts/review_app.py`, or open `notebooks/DocForge_Review.ipynb`.
+No model training is part of this workflow.
 
-An engineering estimate is approximately 85% of the implementation, but only
-65–70% of the original research deliverable. These are subjective scope estimates,
-not measured progress scores. Calling the original project 80% complete would
-overstate its validation: manipulation detection has not passed its training
-diagnostic, and the main comparison, ablation and final demo remain unfinished.
+## Implemented
 
-## Original goal and end-to-end flow
+- Side-by-side document image and structured extraction JSON.
+- Optional extraction-only invoice LoRA adapter; base Qwen mode for three document types.
+- Reference comparison for supplied fields, including names, identifiers, dates and amounts.
+- Decimal amount comparison; text comparison preserves meaningful identifier differences.
+- Invoice total, bank balance and date-order consistency checks.
+- Explicit missing-value review and evidence containing the actual compared values.
+- Preserved references and cleared stale results when the input image changes.
+- Inputs locked during inference, with controls restored after errors.
 
-Given an ID card, invoice or bank-statement image, produce structured JSON with
-`doc_type`, visible `fields`, `is_tampered` and `tamper_type`. This studies controlled
-synthetic content edits; it does not determine legal authenticity.
+## Verification
 
-1. Generate document fields and render synthetic forms with Pillow. ID fields
-   include name, date of birth, ID number, address and nationality. Invoice fields
-   include vendor, number, date, amount, currency and buyer. Bank statements include
-   account holder/number, period and opening/closing balances.
-2. Apply font replacement, field replacement or copy-move edits. Save changed-pixel
-   masks as dataset evidence; the model does not predict those masks.
-3. Create clean/degraded views. Blur, dimming and JPEG compression never change the
-   manipulation label. Isolate document sources before making variants; hold out
-   two of four layouts for unseen-layout tests.
-4. Store JSONL examples, prompts and targets alongside frozen configuration and
-   dataset hashes. The joint pilot has 96 training sources, 24 validation sources,
-   and 12 sources in each seen/unseen test family, with four paired test views.
-5. Encode both the image and chat text with the Qwen processor. Supervise assistant
-   answer tokens only, preserving image tokens and rejecting sequence overflow.
-6. Train attention LoRA adapters. First run a 12-example learning diagnostic; full
-   training is blocked unless field, schema and classification requirements pass.
-   Full-run checkpoint selection uses validation loss.
-7. Compare zero-shot Qwen, joint LoRA and an extraction-only training ablation.
-   Save raw predictions, schemas, field scores, classification/FPR/coverage,
-   edit-type and complete-document scores, latency, GPU memory and failures.
-8. Run actual image inference with `scripts/predict.py`; save reports/checkpoints
-   and provenance in Drive. A polished interactive/hosted demo is not implemented.
+71 repository tests passed in the recorded local run. The live local interface
+was checked in a browser and through its API for reference differences, arithmetic
+checks, missing operands and image replacement. Earlier T4 experiments demonstrated
+Qwen extraction on synthetic documents. A fresh real-Qwen invocation through the
+new interface is still pending; the recorded attempt was blocked by Colab GPU
+usage limits. See [the verification record](REVIEW_VERIFICATION.md).
 
-A separate extraction-first track narrows the task to four invoice fields. It was
-used to validate the multimodal training/inference pipeline before joint learning.
-
-## What is verified
-
-- 39 local tests passed, including image-aware tiny-Qwen adapter gradients,
-  optimizer updates and save/reload equivalence. These check code behavior, not
-  pretrained model quality.
-- On a T4, the two-epoch extraction diagnostic reproduced all fields exactly on
-  its 16 training invoices. This is memorization evidence, not held-out accuracy.
-- The extraction zero-shot baseline evaluated 256 images / 128 paired sources.
-  Field exact match was 96.875% on seen clean invoices and 100% on the other three
-  views; JSON/schema validity was 100%. Four clean failures contain null fields.
-- The four-epoch joint diagnostic had perfect extraction/schema/type results on
-  12 training examples, but only 50% tamper accuracy, F1 0.625 and FPR 5/6.
-  Gradients were nonzero; the gate correctly stopped full training.
-- A fresh 16-epoch diagnostic changed only diagnostic duration and run directory.
-  All source-image/mask hashes matched the prior run. It was interrupted during
-  epoch four at the user's request, without a completed evaluation/checkpoint.
-- Completed and interrupted-run bundles were saved to Drive and checksum-verified.
-  See `GPU_RUN_LOG.md` for exact measurements and artifact checksums.
+These measurements do not establish real-document accuracy. Consistency checks
+operate on supplied/extracted values and require the necessary operands; references
+must be provided by the user. Results are field differences and consistency findings,
+not a standalone determination of document authenticity.
 
 ## Technical decisions
 
-| Decision | Reason and tradeoff |
+| Component | Decision |
 |---|---|
-| Python, PyTorch, Transformers and PEFT | One model/training stack for local checks and Colab execution. |
-| Qwen2-VL-2B-Instruct | An image-and-text model small enough for the observed T4 workflow; avoids training a VLM from scratch. |
-| Attention LoRA, rank 16 / alpha 32 | Trains 4,358,144 parameters, about 0.197% of the model; cheaper than full fine-tuning, with less adaptation capacity. |
-| T4 mixed precision, batch 1, accumulation 4 | Fits the experiment's memory budget; uses FP16 where BF16 is unsupported. |
-| Gradient checkpointing | Reduces activation memory at the cost of extra computation. |
-| Images plus assistant-only loss | Ensures visual input reaches training while excluding prompt/padding tokens from supervised loss. |
-| JSON output, strict schemas and raw-response retention | Makes structure and errors measurable; malformed/missing answers remain failures. |
-| Synthetic data first | Gives controlled labels and edit histories, but limits realism and transfer claims. |
-| Source isolation, layout holdouts and paired views | Reduces leakage and separates capture/layout conditions; paired views are not independent samples. |
-| Separate capture degradation from content edits | Prevents training the model to equate poor image quality with manipulation. |
-| Learning gate before scaling | Revealed that strong extraction and low aggregate loss can conceal classification failure. |
-| Validation-selected checkpoints and matched ablation budgets | Keeps model selection away from test scores and supports comparison of training objectives. |
-| No confidence/rationale targets | Avoids presenting arbitrary synthetic confidence or memorized explanations as calibrated evidence. |
-| YAML, hashes, package/source and font provenance | Makes runs auditable; rendering can differ across machines even when field targets match. |
-| Git for source; Drive for run artifacts | Keeps generated data, weights and large files out of repository history. |
+| Visual extraction | Qwen2-VL-2B-Instruct with an existing optional invoice LoRA adapter. |
+| Structured output | JSON retains field names, visible values and nulls for unavailable data. |
+| Comparison | Ordinary Python code; only explicitly supplied reference fields are compared. |
+| Numeric handling | Decimal arithmetic with an explicit supported monetary format. |
+| Interface | Lightweight Gradio interface; saved-JSON review works without a GPU. |
+| Compute | CUDA is used for new Qwen inference only; comparison needs no GPU or training. |
+| Provenance | Source in Git; large model/run artifacts in the existing Drive backups. |
 
-## Remaining work
-
-1. Diagnose joint classification learning and pass the training-only gate in a fresh
-   run. The interrupted v5 directory must not be reused as a completed run.
-2. Complete zero-shot versus validation-selected joint LoRA held-out evaluation.
-3. Run the extraction-only ablation; v6 removes the lingering system instruction to identify edits.
-4. Analyze at least five joint failure cases and write the final comparison/report.
-5. Demonstrate actual predictions from the final checkpoint in a user-facing flow.
-6. Harden the benchmark with more varied templates and benign lookalikes. The
-   extraction baseline is near ceiling, so these fixtures alone cannot support a
-   strong improvement claim. Real-document evaluation is additional work before
-   making real-world generalization claims.
-
-No hosted service, production KYC integration, calibrated confidence, real-document
-accuracy or proven fraud-detection capability is claimed.
-
-## Repository continuation: v6
-
-V6 adds optional task-balanced causal loss, checks exact target-token alignment,
-logs extraction/structure and classification loss separately, and uses the same
-objective for validation. Classification weighting is disabled in the extraction
-ablation, which now uses a neutral system prompt. The v5 configuration is retained
-in `configs/joint_diagnostic_16epoch.yaml`; v4/v5 artifacts are not overwritten.
-
-The batch runner handles stages, interruption cleanup, per-stage backups, failure
-status and an actual held-out prediction demo. It requires no repeated browser
-monitoring. Local tests do not establish that this objective improves GPU accuracy.
+Historical research material is indexed in [the archive](archive/README.md).
+The archive's earlier scope estimates and outstanding experiments are not the
+current application roadmap.

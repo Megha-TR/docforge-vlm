@@ -3,6 +3,7 @@
 These experiments are retained for research provenance and are not the current
 application workflow. No files or Drive artifacts were deleted.
 
+- [Earlier project handoff and research scope](PROJECT_STATUS_BEFORE_REVIEW.md).
 - [Original workflow snapshot](README_BEFORE_REVIEW.md).
 - [Joint experiment design](../JOINT_EXPERIMENT.md): scripts/joint_experiment.py,
   scripts/run_joint_pipeline.py, notebooks/DocForge_Joint_Pilot.ipynb and related configs.
