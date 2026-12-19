@@ -2,6 +2,7 @@
 from docforge.utils.prompts import FIELD_SCHEMA
 
 SYSTEM_PROMPT = 'Read the document and identify synthetic content edits. Return only the requested JSON. Do not guess unreadable text.'
+EXTRACTION_SYSTEM_PROMPT = 'Read the document. Return only the requested JSON. Do not guess unreadable text.'
 USER_PROMPT = (
     'Return exactly {"doc_type":string,"fields":object,"is_tampered":boolean,"tamper_type":string}. '
     'doc_type is id_card, invoice, or bank_statement. Copy visible field values using these exact keys: '

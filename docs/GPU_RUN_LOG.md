@@ -99,3 +99,12 @@ The extraction LoRA comparison, full extraction training, and the corrected
 joint-task GPU pilot/ablation remain separate stages. A successful extraction
 memorization check is not evidence of manipulation detection or real-world fraud
 performance. The corrected joint workflow is documented in `JOINT_EXPERIMENT.md`.
+
+## V6 continuation — GPU results unmeasured
+
+A fresh `outputs/joint-pilot-v6` configuration adds equal task-mean loss weighting
+for classification, removes the classification instruction from the extraction-only
+system prompt, and adds processor preflight plus a batch runner with verified
+backups and interruption cleanup. All generated image and mask hashes match the
+local v5 dataset; labels/layouts are unchanged. Historical v4/v5 observations above
+remain separate. No v6 training result, passing gate or improved accuracy is claimed.

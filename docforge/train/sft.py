@@ -23,10 +23,10 @@ class DocForgeSFTDataset:
         return self.rows[idx]
 
 
-def collate_sft(batch: list[dict], processor, max_length: int = 2048):
+def collate_sft(batch: list[dict], processor, max_length: int = 2048, *, balance_tasks=False):
     from docforge.multimodal import collate_answers
 
-    return collate_answers(batch, processor, max_length)
+    return collate_answers(batch, processor, max_length, balance_tasks=balance_tasks)
 
 
 @dataclass
@@ -43,6 +43,11 @@ def train_lora(cfg: dict) -> Path:
     from docforge.models import attach_lora, load_base_model, load_processor
     from docforge.models.qwen_vl import compute_dtype
     from docforge.utils.io import ensure_dir, set_seed
+    from docforge.train.objectives import forward_loss
+
+    classification_weight = float(cfg.get('classification_loss_weight', 0.0))
+    if not math.isfinite(classification_weight) or classification_weight < 0:
+        raise ValueError('classification_loss_weight must be finite and nonnegative')
 
     if not torch.cuda.is_available():
         raise RuntimeError(
@@ -81,7 +86,7 @@ def train_lora(cfg: dict) -> Path:
         train_ds,
         batch_size=int(cfg["per_device_train_batch_size"]),
         shuffle=True,
-        collate_fn=lambda b: collate_sft(b, processor, max_len),
+        collate_fn=lambda b: collate_sft(b, processor, max_len, balance_tasks=classification_weight > 0),
     )
 
     optim = torch.optim.AdamW(
@@ -130,8 +135,8 @@ def train_lora(cfg: dict) -> Path:
             # A final partial window must be stepped and normalized by its real size.
             window_size = min(grad_accum, len(loader) - (step // grad_accum) * grad_accum)
             with torch.autocast(device_type="cuda", dtype=dtype):
-                out = model(**batch)
-                loss = out.loss / window_size
+                batch_loss, components = forward_loss(model, batch, classification_weight)
+                loss = batch_loss / window_size
             if not torch.isfinite(loss):
                 raise RuntimeError(f"Nonfinite training loss at epoch {epoch + 1}, batch {step}")
             scaler.scale(loss).backward()
@@ -151,16 +156,17 @@ def train_lora(cfg: dict) -> Path:
                     global_step += 1
                     scheduler.step()
                     record({'step': global_step, 'epoch': epoch + 1,
-                                    'last_batch_loss': float(out.loss.detach().cpu()),
+                                    'last_batch_loss': float(batch_loss.detach().cpu()),
                                     'gradient_norm_before_clip': float(grad_norm),
-                            'learning_rate': step_lr})
+                            'learning_rate': step_lr,
+                            **{name: float(value.detach().cpu()) for name, value in components.items()}})
                 optim.zero_grad(set_to_none=True)
                 if scaler.get_scale() >= previous_scale and global_step and global_step % int(cfg["save_steps"]) == 0:
                     ckpt = out_dir / f"checkpoint-{global_step}"
                     model.save_pretrained(ckpt)
                     processor.save_pretrained(ckpt)
                     print(f"[train] saved {ckpt}")
-            pbar.set_postfix(loss=float(out.loss.detach().cpu()), step=global_step)
+            pbar.set_postfix(loss=float(batch_loss.detach().cpu()), step=global_step)
 
         # fix #7: validation loop — save best checkpoint
         if "val_path" in cfg and Path(cfg["val_path"]).exists():
@@ -168,7 +174,7 @@ def train_lora(cfg: dict) -> Path:
             val_loader = DataLoader(
                 val_ds,
                 batch_size=1,
-                collate_fn=lambda b: collate_sft(b, processor, max_len),
+                collate_fn=lambda b: collate_sft(b, processor, max_len, balance_tasks=classification_weight > 0),
             )
             model.eval()
             if len(val_ds) == 0:
@@ -178,7 +184,7 @@ def train_lora(cfg: dict) -> Path:
                 for vbatch in val_loader:
                     vbatch = {k: v.to(input_device) if hasattr(v, "to") else v for k, v in vbatch.items()}
                     with torch.autocast(device_type="cuda", dtype=dtype):
-                        val_losses.append(model(**vbatch).loss.item())
+                        val_losses.append(forward_loss(model, vbatch, classification_weight)[0].item())
             val_loss = sum(val_losses) / max(len(val_losses), 1)
             if not math.isfinite(val_loss):
                 raise RuntimeError('Nonfinite validation loss')

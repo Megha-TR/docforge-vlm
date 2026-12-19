@@ -57,9 +57,10 @@ and gradients and revise the next experiment; passing extraction alone does not
 establish that manipulation detection learns.
 
 The initial four-epoch diagnostic failed classification despite perfect extraction.
-Its checkpoint and configuration are preserved. The current fresh v5 run extends
-only the diagnostic to 16 epochs; it does not increase the full training/ablation
-budget. See `GPU_RUN_LOG.md` for the observed negative result and this decision.
+Its checkpoint and configuration are preserved. The v5 extension to 16 epochs was interrupted without a completed evaluation.
+The fresh v6 run keeps the 16-epoch diagnostic and two-epoch full training budget,
+but introduces task-balanced loss and a neutral extraction-only system prompt.
+Neither improvement in GPU accuracy nor completion of the joint task is assumed.
 
 The extraction-only ablation uses the **same images, seed, LoRA targets, epochs,
 batch sizes, and validation selection**, with classification removed from prompts
@@ -83,7 +84,7 @@ must not be mixed with this generated data.
 ## Demo after a checkpoint exists
 
 ```bash
-python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v5/adapter_joint/best --image path/to/document.png
+python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v6/adapter_joint/best --image path/to/document.png
 ```
 
 For the completed extraction diagnostic checkpoint, use `--task extraction` and
@@ -95,3 +96,37 @@ Further work after this pilot: larger template/source holdouts, benign lookalike
 operator holdouts, real-document evaluation under dataset terms, and independent
 calibration if confidence is later added. Synthetic edit detection is not equivalent
 to deciding whether a document is legally authentic.
+
+## V6 objective and batch execution
+
+The classification values are a small fraction of the JSON answer. V6 separately
+averages extraction/structure token loss and classification-value token loss, then
+combines them as `(extraction_mean + w * classification_mean) / (1 + w)`, with `w=1`.
+This is a hypothesis to test after the observed classification failure. Both task
+losses are logged. Validation checkpoint selection uses the same configured loss.
+The extraction-only ablation disables classification weighting and removes the
+edit-identification instruction from its system prompt as well as its output.
+
+Fast-tokenizer offsets must exactly match actual assistant tokens; otherwise the
+run fails rather than weighting the wrong tokens. A processor-only preflight checks
+all training/validation examples before loading model weights for the diagnostic.
+
+After preparing and visually inspecting the dataset, run once:
+
+```bash
+python scripts/run_joint_pipeline.py --prepared --backup-dir /path/to/backups
+```
+
+Omit `--prepared` only for an entirely fresh run directory. The runner performs
+prepare/check/preflight/overfit, baseline, joint training/evaluation, extraction
+ablation training/evaluation, report and actual prediction on the first clean
+held-out image. It never skips a failed gate. Each stage has a log, status record
+and checksum-verified ZIP backup. A run-specific archive is updated through a
+verified temporary copy; a failed copy preserves the previous archive. Interruptions
+terminate the active subprocess and back up available artifacts. Interrupted model
+weights/optimizer state are not claimed resumable. Existing training artifacts
+require a fresh run directory rather than automatic reuse.
+
+In Colab, mount Drive once and run the pipeline cell. This executes without an
+assistant watching the browser. Backups in runtime-only storage must be downloaded
+before disconnecting. A final notebook cell displays the actual saved demo output.

@@ -14,7 +14,7 @@ def user_messages(row: dict | None = None) -> list[dict]:
     ]
 
 
-def collate_answers(batch: list[dict], processor, max_length: int):
+def collate_answers(batch: list[dict], processor, max_length: int, *, balance_tasks=False):
     import torch
     from PIL import Image
 
@@ -33,6 +33,7 @@ def collate_answers(batch: list[dict], processor, max_length: int):
     prompt_inputs = processor(text=prompts, **kwargs)
     full = processor(text=conversations, **kwargs)
     labels = torch.full_like(full["input_ids"], -100)
+    classification_mask = torch.zeros_like(labels, dtype=torch.bool) if balance_tasks else None
     for i, row in enumerate(batch):
         prompt_ids = prompt_inputs["input_ids"][i][prompt_inputs["attention_mask"][i].bool()]
         active = full["attention_mask"][i].bool()
@@ -45,5 +46,11 @@ def collate_answers(batch: list[dict], processor, max_length: int):
             raise ValueError("Assistant tokens are missing or chat template prefix does not match")
         positions = active.nonzero(as_tuple=True)[0]
         labels[i, positions[n:]] = ids[n:]
+        if balance_tasks:
+            from docforge.train.objectives import classification_token_mask
+            selected = classification_token_mask(row['target'], ids[n:].tolist(), processor.tokenizer)
+            classification_mask[i, positions[n:]] = torch.tensor(selected, dtype=torch.bool)
     full["labels"] = labels
+    if balance_tasks:
+        full['classification_mask'] = classification_mask
     return full

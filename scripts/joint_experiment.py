@@ -5,13 +5,13 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from docforge.joint.experiment import prepare, train, evaluate, validate, report
+from docforge.joint.experiment import prepare, train, evaluate, validate, report, preflight
 from docforge.utils.io import load_yaml
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=['prepare','check','overfit','baseline','train-joint','train-extraction',
+    parser.add_argument('stage', choices=['prepare','check','preflight','overfit','baseline','train-joint','train-extraction',
                                           'eval-joint','eval-extraction','report'])
     parser.add_argument('--config',default='configs/joint_pilot.yaml')
     args = parser.parse_args()
@@ -20,6 +20,8 @@ def main():
         print(json.dumps(prepare(cfg)['counts'],indent=2))
     elif args.stage == 'check':
         print('Verified:',validate(cfg))
+    elif args.stage == 'preflight':
+        preflight(cfg)
     elif args.stage == 'overfit':
         train(cfg,'overfit')
     elif args.stage.startswith('train-'):

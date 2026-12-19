@@ -35,7 +35,7 @@ def test_partial_accumulation_steps_and_checkpoints(tmp_path, monkeypatch):
     checks = iter([True])
     monkeypatch.setattr(torch.cuda, "is_available", lambda: next(checks, False))
     monkeypatch.setattr(torch, "autocast", lambda **kwargs: contextlib.nullcontext())
-    monkeypatch.setattr(sft, "collate_sft", lambda batch, processor, max_len: {"x": torch.ones(len(batch))})
+    monkeypatch.setattr(sft, "collate_sft", lambda batch, processor, max_len, **kwargs: {"x": torch.ones(len(batch))})
     data = tmp_path / "train.jsonl"
     data.write_text("\n".join(json.dumps({"id": i}) for i in range(3)))
     updates = []

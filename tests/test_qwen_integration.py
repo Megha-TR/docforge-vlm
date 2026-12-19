@@ -31,8 +31,11 @@ def test_qwen_vision_lora_forward_backward_and_reload(tmp_path):
              'pixel_values': torch.randn(4, 3 * 2 * 14 * 14),
              'image_grid_thw': torch.tensor([[1, 2, 2]]),
              'labels': torch.tensor([[-100, -100, -100, -100, 10, 11, 2]])}
-    loss = model(**batch).loss
+    from docforge.train.objectives import forward_loss
+    balanced_batch = dict(batch, classification_mask=torch.tensor([[False, False, False, False, False, True, False]]))
+    loss, components = forward_loss(model, balanced_batch, 1.0)
     assert torch.isfinite(loss)
+    assert all(torch.isfinite(value) for value in components.values())
     loss.backward()
     assert any(p.grad is not None and p.grad.abs().sum() > 0 for name, p in model.named_parameters() if 'lora_' in name)
     optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=0.01)

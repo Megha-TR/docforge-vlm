@@ -1,6 +1,7 @@
 # DocForge project handoff — 19 December 2026
 
-Work is paused at the user's request. Source changes are on `feat/extraction-first`;
+The prior GPU run was stopped at the user's request. Repository work resumed with
+a fresh v6 batch workflow; its GPU accuracy is still unmeasured. Source changes are on `feat/extraction-first`;
 `main` and its original notebook have not been replaced. GPU artifacts are in
 Google Drive under `MyDrive/DocForge/runs`, outside Git.
 
@@ -88,7 +89,7 @@ used to validate the multimodal training/inference pipeline before joint learnin
 1. Diagnose joint classification learning and pass the training-only gate in a fresh
    run. The interrupted v5 directory must not be reused as a completed run.
 2. Complete zero-shot versus validation-selected joint LoRA held-out evaluation.
-3. Review prompt isolation for the extraction-only ablation, then train/evaluate it.
+3. Run the extraction-only ablation; v6 removes the lingering system instruction to identify edits.
 4. Analyze at least five joint failure cases and write the final comparison/report.
 5. Demonstrate actual predictions from the final checkpoint in a user-facing flow.
 6. Harden the benchmark with more varied templates and benign lookalikes. The
@@ -98,3 +99,15 @@ used to validate the multimodal training/inference pipeline before joint learnin
 
 No hosted service, production KYC integration, calibrated confidence, real-document
 accuracy or proven fraud-detection capability is claimed.
+
+## Repository continuation: v6
+
+V6 adds optional task-balanced causal loss, checks exact target-token alignment,
+logs extraction/structure and classification loss separately, and uses the same
+objective for validation. Classification weighting is disabled in the extraction
+ablation, which now uses a neutral system prompt. The v5 configuration is retained
+in `configs/joint_diagnostic_16epoch.yaml`; v4/v5 artifacts are not overwritten.
+
+The batch runner handles stages, interruption cleanup, per-stage backups, failure
+status and an actual held-out prediction demo. It requires no repeated browser
+monitoring. Local tests do not establish that this objective improves GPU accuracy.

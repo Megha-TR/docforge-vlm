@@ -26,8 +26,9 @@ The zero-shot extraction baseline also completed: field exact match was 96.875%
 on seen clean invoices and 100% on the other three small synthetic test views.
 The first joint training diagnostic reached perfect field extraction but only 50%
 tamper accuracy, so its learning gate stopped full training. A longer diagnostic
-was interrupted at the user's request; work is paused. The held-out joint LoRA
-comparison and ablation are still pending. This does not
+was interrupted at the user's request. The new v6 experiment adds task-balanced
+loss and fixes the extraction-only system prompt; GPU benefits remain unmeasured.
+The held-out joint LoRA comparison and ablation are still pending. This does not
 establish improved accuracy, real-world forgery detection, or production KYC
 readiness. See the [run log](docs/GPU_RUN_LOG.md) for measurements and limitations.
 See the [project status and technical decisions](docs/PROJECT_STATUS.md) for the
@@ -38,7 +39,9 @@ end-to-end handoff.
 Open [DocForge Joint Pilot in Colab](https://colab.research.google.com/github/Megha-TR/docforge-vlm/blob/feat/extraction-first/notebooks/DocForge_Joint_Pilot.ipynb)
 and choose a GPU runtime. The notebook streams stage logs, starts with dataset
 inspection and a learning diagnostic, then runs the comparison and ablation.
-It preserves an existing checkout rather than resetting it.
+It updates the repaired branch with a fast-forward pull, preserving existing files.
+After image inspection and Drive connection, one pipeline cell runs the stages,
+stops on a failed gate, backs up each stage and produces an actual prediction demo.
 
 On a CUDA machine, from the repository root:
 
@@ -49,13 +52,7 @@ python -m pytest -q tests
 python scripts/joint_experiment.py prepare
 python scripts/joint_experiment.py check
 # Inspect images and targets, then:
-python scripts/joint_experiment.py overfit
-python scripts/joint_experiment.py baseline
-python scripts/joint_experiment.py train-joint
-python scripts/joint_experiment.py eval-joint
-python scripts/joint_experiment.py train-extraction
-python scripts/joint_experiment.py eval-extraction
-python scripts/joint_experiment.py report
+python scripts/run_joint_pipeline.py --prepared --backup-dir /path/to/backups
 ```
 
 The fixed pilot uses 96 training sources, 24 validation sources, and 12 sources per
@@ -67,7 +64,7 @@ ordinary regression tests run on CPU; model training/inference require CUDA.
 After training, run an actual prediction:
 
 ```bash
-python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v5/adapter_joint/best --image path/to/document.png
+python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v6/adapter_joint/best --image path/to/document.png
 ```
 
 ## Decisions and limits

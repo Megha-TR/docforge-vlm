@@ -1,5 +1,5 @@
 # Controlled synthetic pilot; no real-world fraud claim.
-run_dir: outputs/joint-pilot-v5
+run_dir: outputs/joint-pilot-v6
 seed: 42
 num_train: 96
 num_val: 24
@@ -10,6 +10,7 @@ max_pixels: 401408
 max_new_tokens: 256
 overfit_epochs: 16
 training:
+  classification_loss_weight: 1.0  # Equal task means; GPU benefit is unmeasured.
   lora_r: 16
   lora_alpha: 32
   lora_dropout: 0.05

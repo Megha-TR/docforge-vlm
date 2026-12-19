@@ -21,6 +21,8 @@ def test_joint_source_isolation_masks_and_benign_degradation(tmp_path):
     assert all('confidence' not in json.loads(r['target']) for r in clean)
     for r in read_jsonl(tmp_path / 'data/train_extraction.jsonl'):
         assert set(json.loads(r['target'])) == {'doc_type','fields'}
+        assert 'identify synthetic content edits' not in r['system_prompt']
+        assert 'is_tampered' not in r['user_prompt']
     with pytest.raises(FileExistsError):
         prepare_data(cfg, tmp_path / 'data')
 

@@ -5,11 +5,11 @@ import random
 from datetime import datetime
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageEnhance
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageEnhance, features
 
 from docforge.data.synthesize import GENERATORS, _font
 from docforge.extraction.data import sha256
-from docforge.joint import SYSTEM_PROMPT, USER_PROMPT, EXTRACTION_PROMPT
+from docforge.joint import SYSTEM_PROMPT, USER_PROMPT, EXTRACTION_PROMPT, EXTRACTION_SYSTEM_PROMPT
 from docforge.utils.io import write_jsonl, read_jsonl
 from docforge.utils.prompts import FIELD_SCHEMA
 
@@ -143,12 +143,19 @@ def prepare_data(cfg, output):
         write_jsonl(output / f'{split}.jsonl', examples)
         extraction = []
         for row in examples:
-            row = dict(row, user_prompt=EXTRACTION_PROMPT)
+            row = dict(row, user_prompt=EXTRACTION_PROMPT, system_prompt=EXTRACTION_SYSTEM_PROMPT)
             row['target'] = json.dumps({'doc_type': row['doc_type'], 'fields': row['fields']})
             extraction.append(row)
         write_jsonl(output / f'{split}_extraction.jsonl', extraction)
     write_jsonl(output / 'overfit.jsonl', rows['train'][:12])
-    manifest = {'generator_version': 4, 'config': cfg, 'counts': {s: len(v) for s, v in rows.items()},
+    rendering = {'freetype_version': features.version_module('freetype2'), 'fonts': {}}
+    for bold in (False, True):
+        font = _font(24, bold)
+        path = Path(font.path) if hasattr(font, 'path') else None
+        rendering['fonts']['bold' if bold else 'regular'] = {
+            'path': str(path) if path else None, 'sha256': sha256(path) if path and path.is_file() else None}
+    (output / 'rendering_environment.json').write_text(json.dumps(rendering, indent=2))
+    manifest = {'generator_version': 5, 'config': cfg, 'counts': {s: len(v) for s, v in rows.items()},
                 'files': {str(p.relative_to(output)): sha256(p) for p in sorted(output.rglob('*')) if p.is_file()},
                 'mask_definition': 'Changed pixels before capture degradation; this is a synthetic edit mask, not a fraud mask.'}
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2))

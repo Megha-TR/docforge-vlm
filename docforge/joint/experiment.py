@@ -42,6 +42,8 @@ def train(cfg, system):
         if gate['adapter_sha256'] != fingerprint_directory(run / 'adapter_overfit'):
             raise ValueError('Diagnostic checkpoint changed')
     training = train_config(cfg, overfit)
+    if system == 'extraction':
+        training['classification_loss_weight'] = 0.0
     training['output_dir'] = str(run / f'adapter_{system}')
     if not overfit:
         suffix = '_extraction' if system == 'extraction' else ''
@@ -62,6 +64,26 @@ def train(cfg, system):
         save_json(run / 'overfit_gate.json', gate)
         if not gate['passed']:
             raise RuntimeError('Joint learning check failed; inspect raw outputs before full training')
+
+
+def preflight(cfg):
+    """Check real processor/token alignment on training/validation without loading weights."""
+    from docforge.models import load_processor
+    from docforge.multimodal import collate_answers
+    run = validate(cfg)
+    processor = load_processor(cfg['model_name_or_path'])
+    processor.image_processor.min_pixels = cfg['min_pixels']
+    processor.image_processor.max_pixels = cfg['max_pixels']
+    counts = {}
+    for split in ('train', 'val'):
+        examples = read_jsonl(run / 'data' / f'{split}.jsonl')
+        for row in examples:
+            collate_answers([row], processor, cfg['training']['max_seq_length'],
+                            balance_tasks=cfg['training'].get('classification_loss_weight', 0) > 0)
+        counts[split] = len(examples)
+    save_json(run / 'token_preflight.json', {'counts': counts,
+              'dataset_manifest_sha256': sha256(run / 'data/manifest.json')})
+    print('Processor/token alignment verified:', counts, flush=True)
 
 
 def evaluate(cfg, system, splits=SPLITS):
@@ -153,6 +175,7 @@ def report(cfg):
         raise ValueError('Base-model revisions differ between systems')
     lines += ['', 'Extraction is a matched training ablation using identical images, seeds, adapter targets,',
               'training budgets and validation selection, with classification removed from the prompt/target.',
+              f"Joint training balances extraction/structure and classification token means with classification weight {cfg['training'].get('classification_loss_weight', 0)}; extraction uses standard answer-token loss.",
               'It has no tamper score. The test_unseen/test_adversarial views share sources and are not independent samples.',
               'FPR must be read alongside prediction coverage; abstention is an error in tamper accuracy.',
               'Small synthetic samples do not establish real fraud detection. No confidence calibration is claimed.', '']
