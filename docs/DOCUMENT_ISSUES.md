@@ -72,3 +72,26 @@ must include benign formatting variations and unseen layouts. The final demo mus
 use actual image predictions and clearly distinguish model observations from
 deterministic checks on supplied fields. The old comparison/ablation plan is
 superseded for this reduced scope, not silently counted as completed.
+
+## Fixed broader evaluation protocol
+
+Before inspecting any model predictions, validation-v1 was defined as 72 images
+from 36 paired sources: three document types, four layouts, and three issue
+families. Clean controls include consistently bold values and consistently colored
+value backgrounds as legitimate design choices. Image order is deterministically
+shuffled. Labels and source identifiers are never included in the model prompt.
+
+```bash
+python scripts/consistency_experiment.py prepare-validation --run-dir outputs/consistency-validation-v1
+python scripts/consistency_experiment.py evaluate --run-dir outputs/consistency-validation-v1
+```
+
+The fixed decision rule retains an issue family for further validation only if
+at least 10/12 positive images receive the exact category and at least 10/12 paired
+clean controls receive none. Abstentions count as errors. This is an initial
+screening threshold, not a reliability guarantee; 12 examples per class provide
+limited statistical support. Report overall/category accuracy, false alarms,
+misses, coverage, and breakdowns by document type, benign styling and issue family.
+Do not revise the prompt using this evaluation set. Further revisions require a
+fresh evaluation set. Even a perfect result here would require independent
+real-document validation: these examples still share the same synthetic renderer.

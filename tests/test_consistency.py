@@ -53,3 +53,16 @@ def test_feasibility_pairs_and_abstentions(tmp_path):
     assert metrics['abstentions'] == 1 and metrics['detection_accuracy'] == 5/12
     with pytest.raises(ValueError):
         score(rows, predictions + predictions[:1])
+
+
+def test_validation_balance_and_reproducibility(tmp_path):
+    from collections import Counter
+    from docforge.consistency.experiment import prepare_validation
+    from docforge.extraction.data import sha256
+    rows = prepare_validation(tmp_path/'first')
+    other = prepare_validation(tmp_path/'second')
+    assert Counter(r['issue_type'] for r in rows) == {'none':36,'duplicate_field':12,'font_mismatch':12,'background_patch':12}
+    assert len({r['source_id'] for r in rows}) == 36
+    assert Counter(r['doc_type'] for r in rows) == {'id_card':24,'invoice':24,'bank_statement':24}
+    assert [r['id'] for r in rows] == [r['id'] for r in other]
+    assert all(sha256(a['image'])==sha256(b['image']) for a,b in zip(rows,other))

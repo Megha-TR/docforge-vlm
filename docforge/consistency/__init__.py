@@ -9,8 +9,9 @@ SYSTEM_PROMPT = 'Inspect visible document formatting. Return only JSON. Do not a
 USER_PROMPT = (
     'Look only for obvious formatting issues: duplicate_field (a field value visibly repeated in an '
     'unrelated empty area), font_mismatch (one field value much larger than other field values), '
-    'or background_patch (a field value on a conspicuous colored rectangle). '
-    'Different heading/label sizes are normal. A consistent document has issue_type none. '
+    'or background_patch (one field value on a conspicuous colored rectangle inconsistent with other values). '
+    'Different heading/label sizes, consistently bold values, and consistently colored value backgrounds '
+    'are normal. A consistent document has issue_type none. '
     'If you cannot tell, use uncertain. Return exactly '
     '{"issue_type":"none|duplicate_field|font_mismatch|background_patch|uncertain",'
     '"evidence":"brief visible observation and field/location, or no obvious issue detected"}. '

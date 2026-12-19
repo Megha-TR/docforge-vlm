@@ -1,16 +1,72 @@
 """Small paired visual feasibility test, not a forgery benchmark."""
 import json
+import random
 import time
 from pathlib import Path
 from PIL import ImageDraw
 from docforge.consistency import SYSTEM_PROMPT, USER_PROMPT, parse_visual
 from docforge.data.synthesize import _font
-from docforge.joint.data import render, positions
+from docforge.joint.data import render, positions, sample_fields, fit_text
 from docforge.extraction.data import sha256
 from docforge.extraction.experiment import environment, save_json
 from docforge.utils.io import read_jsonl, write_jsonl
 
 TYPES = ('duplicate_field', 'font_mismatch', 'background_patch')
+
+
+def prepare_validation(run):
+    """Freeze a broader suite before viewing results; never pass labels to Qwen."""
+    run = Path(run)
+    run.mkdir(parents=True, exist_ok=False)
+    (run/'images').mkdir()
+    rows, old_state = [], random.getstate()
+    random.seed(20261219)
+    try:
+        for kind in ('id_card', 'invoice', 'bank_statement'):
+            key = {'id_card':'dob', 'invoice':'total_amount', 'bank_statement':'closing_balance'}[kind]
+            for category in TYPES:
+                for template in range(4):
+                    fields = sample_fields(kind)
+                    source = f'{kind}-{category}-layout-{template}'
+                    clean = render(kind, fields, template)
+                    draw = ImageDraw.Draw(clean)
+                    style = ('standard', 'bold_values', 'colored_values', 'standard')[template]
+                    if template in (1,2):
+                        for field, (x,y) in positions(kind,template).items():
+                            draw.rectangle((x-3,y-3,718,y+36),
+                                           fill=(255,224,0) if template==2 else (250,250,247))
+                            fit_text(draw,(x,y),fields[field],718,bold=template==1)
+                    altered = clean.copy()
+                    draw = ImageDraw.Draw(altered)
+                    x,y = positions(kind,template)[key]
+                    if category == 'duplicate_field':
+                        fit_text(draw,(50,875),fields[key],718)
+                    elif category == 'font_mismatch':
+                        draw.rectangle((x-3,y-3,718,y+68),
+                                       fill=(255,224,0) if template==2 else (250,250,247))
+                        fit_text(draw,(x,y),fields[key],718,size=56,bold=True)
+                    else:
+                        draw.rectangle((x-3,y-3,718,y+36),fill=(70,230,255) if template==2 else (255,224,0))
+                        fit_text(draw,(x,y),fields[key],718,bold=template==1)
+                    for label,image in (('none',clean),(category,altered)):
+                        row_id = f'{source}-{label}'
+                        path = run/'images'/f'{row_id}.png'
+                        image.save(path)
+                        rows.append({'id':row_id,'source_id':source,'image':str(path),
+                                     'issue_type':label,'doc_type':kind,'layout':template,
+                                     'benign_style':style})
+    finally:
+        random.setstate(old_state)
+    random.Random(7301).shuffle(rows)
+    write_jsonl(run/'examples.jsonl',rows)
+    save_json(run/'protocol.json',{'suite':'validation-v1','seed':20261219,
+              'system_prompt':SYSTEM_PROMPT,'user_prompt':USER_PROMPT,
+              'decision_rule':'Retain a visual category only if at least 10 of its 12 positives have the exact issue category and at least 10 of its 12 paired negatives are none. Abstentions are errors. No prompt tuning on this suite.',
+              'limits':'36 paired synthetic sources, 72 images; not real-world or unseen-renderer evidence.'})
+    save_json(run/'manifest.json',{str(p.relative_to(run)):sha256(p)
+              for p in sorted(run.rglob('*')) if p.is_file()})
+    save_json(run/'environment.json',environment())
+    return rows
 
 
 def prepare(run):
@@ -90,6 +146,9 @@ def evaluate(run):
     for name, digest in json.loads((run / 'manifest.json').read_text()).items():
         if sha256(run/name) != digest:
             raise ValueError(f'Data changed: {name}')
+    protocol = json.loads((run/'protocol.json').read_text()) if (run/'protocol.json').exists() else {
+        'system_prompt':SYSTEM_PROMPT,'user_prompt':USER_PROMPT}
+    system_prompt, user_prompt = protocol['system_prompt'], protocol['user_prompt']
     name = 'Qwen/Qwen2-VL-2B-Instruct'
     processor = load_processor(name)
     processor.image_processor.min_pixels = 200704
@@ -99,8 +158,8 @@ def evaluate(run):
     rows, predictions = read_jsonl(run / 'examples.jsonl'), []
     save_json(run / 'evaluation_metadata.json', {'environment':environment(), 'model':name,
               'resolved_model_revision':getattr(model.config, '_commit_hash', None),
-              'gpu':torch.cuda.get_device_name(0), 'system_prompt':SYSTEM_PROMPT,
-              'user_prompt':USER_PROMPT, 'max_new_tokens':160,
+              'gpu':torch.cuda.get_device_name(0), 'system_prompt':system_prompt,
+              'user_prompt':user_prompt, 'max_new_tokens':160,
               'min_pixels':200704,'max_pixels':401408,
               'manifest_sha256':sha256(run/'manifest.json')})
     with (run/'predictions.jsonl').open('x') as output:
@@ -108,7 +167,7 @@ def evaluate(run):
             torch.cuda.synchronize()
             start = time.perf_counter()
             raw = generate_one(model, processor, row['image'], 160,
-                     row={'system_prompt':SYSTEM_PROMPT,'user_prompt':USER_PROMPT})
+                     row={'system_prompt':system_prompt,'user_prompt':user_prompt})
             torch.cuda.synchronize()
             prediction = {'id':row['id'], 'raw':raw, 'prediction':parse_visual(raw),
                           'latency_seconds':time.perf_counter()-start}
@@ -117,9 +176,27 @@ def evaluate(run):
             output.flush()
             print(f"{len(predictions)}/{len(rows)} {row['id']}: {prediction['prediction']}", flush=True)
     metrics = score(rows, predictions)
+    if (run/'protocol.json').exists():
+        by_id = {p['id']:p for p in predictions}
+        metrics['by_document_type'] = {kind:score([r for r in rows if r['doc_type']==kind],
+             [by_id[r['id']] for r in rows if r['doc_type']==kind]) for kind in ('id_card','invoice','bank_statement')}
+        metrics['by_benign_style'] = {style:score([r for r in rows if r['benign_style']==style],
+             [by_id[r['id']] for r in rows if r['benign_style']==style]) for style in ('standard','bold_values','colored_values')}
+        decisions = {}
+        for category in TYPES:
+            sources = {r['source_id'] for r in rows if r['issue_type']==category}
+            subset = [r for r in rows if r['source_id'] in sources]
+            result = score(subset,[by_id[r['id']] for r in subset])
+            confusion = result['confusion_on_covered']
+            exact_positives = sum(parse_visual(by_id[r['id']]['raw'])['issue_type']==category
+                                  for r in subset if r['issue_type']==category)
+            result['exact_positive_categories'] = exact_positives
+            result['retain_for_further_validation'] = exact_positives>=10 and confusion['tn']>=10
+            decisions[category] = result
+        metrics['by_issue_family'] = decisions
     save_json(run/'metrics.json', metrics)
     (run/'REPORT.md').write_text('# Obvious document issue feasibility test\n\n'
-        'Zero-shot Qwen, 12 images from 6 paired synthetic invoice sources. '
+        f'Zero-shot Qwen, {len(rows)} images from {len({r["source_id"] for r in rows})} paired synthetic sources. '
         'One conspicuous issue per altered image. Pairs are correlated. '
         'This is a feasibility test, not a held-out trained-model or authenticity result. '
         'Arithmetic/date rules operate separately on supplied fields and are not measured here.\n\n'
