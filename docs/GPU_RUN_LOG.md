@@ -86,6 +86,15 @@ field targets, so the actual Colab images were reviewed and font provenance save
 
 ## Pending
 
+Work was paused at the user's request on 19 December 2026. The v5 diagnostic was
+interrupted during epoch four of 16, before its final checkpoint/evaluation. No
+passing v5 gate or resumable optimizer state is claimed. A process check confirmed
+that no DocForge training process remained. Its data, configuration, rendering
+provenance, partial training history and logs were saved in Drive as
+`docforge-joint-pilot-v5-interrupted.zip` (8,215,501 bytes), checksum-verified as
+`99085282323bd3195a107216afee8bd72c10576716e17c3b74ebad265107b856`.
+Preserve this run; restarting training requires a fresh output directory/config.
+
 The extraction LoRA comparison, full extraction training, and the corrected
 joint-task GPU pilot/ablation remain separate stages. A successful extraction
 memorization check is not evidence of manipulation detection or real-world fraud

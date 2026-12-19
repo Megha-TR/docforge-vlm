@@ -24,9 +24,14 @@ content edits. It uses Qwen2-VL-2B-Instruct with LoRA on a T4 GPU.
 The first T4 **extraction learning diagnostic passed on 16 training invoices**.
 The zero-shot extraction baseline also completed: field exact match was 96.875%
 on seen clean invoices and 100% on the other three small synthetic test views.
-The LoRA comparison and joint GPU experiment are still pending. This does not
+The first joint training diagnostic reached perfect field extraction but only 50%
+tamper accuracy, so its learning gate stopped full training. A longer diagnostic
+was interrupted at the user's request; work is paused. The held-out joint LoRA
+comparison and ablation are still pending. This does not
 establish improved accuracy, real-world forgery detection, or production KYC
 readiness. See the [run log](docs/GPU_RUN_LOG.md) for measurements and limitations.
+See the [project status and technical decisions](docs/PROJECT_STATUS.md) for the
+end-to-end handoff.
 
 ## Run the current pilot
 
