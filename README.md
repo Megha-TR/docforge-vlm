@@ -26,8 +26,10 @@ The zero-shot extraction baseline also completed: field exact match was 96.875%
 on seen clean invoices and 100% on the other three small synthetic test views.
 The first joint training diagnostic reached perfect field extraction but only 50%
 tamper accuracy, so its learning gate stopped full training. A longer diagnostic
-was interrupted at the user's request. The new v6 experiment adds task-balanced
-loss and fixes the extraction-only system prompt; GPU benefits remain unmeasured.
+was interrupted at the user's request. The completed v6 diagnostic used task-balanced
+loss: field extraction remained 100%, but tamper accuracy was 66.7% (8/12),
+with four missed edits. Its gate also failed. V7 tests more frequent optimizer
+updates on the same diagnostic images; its results are pending.
 The held-out joint LoRA comparison and ablation are still pending. This does not
 establish improved accuracy, real-world forgery detection, or production KYC
 readiness. See the [run log](docs/GPU_RUN_LOG.md) for measurements and limitations.
@@ -49,10 +51,10 @@ On a CUDA machine, from the repository root:
 python -m pip install -r requirements.txt
 python -m pip install -e '.[dev]'
 python -m pytest -q tests
-python scripts/joint_experiment.py prepare
-python scripts/joint_experiment.py check
+python scripts/joint_experiment.py prepare --config configs/joint_update_frequency.yaml
+python scripts/joint_experiment.py check --config configs/joint_update_frequency.yaml
 # Inspect images and targets, then:
-python scripts/run_joint_pipeline.py --prepared --backup-dir /path/to/backups
+python scripts/run_joint_pipeline.py --config configs/joint_update_frequency.yaml --prepared --backup-dir /path/to/backups
 ```
 
 The fixed pilot uses 96 training sources, 24 validation sources, and 12 sources per
@@ -64,7 +66,7 @@ ordinary regression tests run on CPU; model training/inference require CUDA.
 After training, run an actual prediction:
 
 ```bash
-python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v6/adapter_joint/best --image path/to/document.png
+python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v7/adapter_joint/best --image path/to/document.png
 ```
 
 ## Decisions and limits
