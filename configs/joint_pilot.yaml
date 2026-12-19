@@ -1,5 +1,5 @@
 # Controlled synthetic pilot; no real-world fraud claim.
-run_dir: outputs/joint-pilot-v4
+run_dir: outputs/joint-pilot-v5
 seed: 42
 num_train: 96
 num_val: 24
@@ -8,7 +8,7 @@ model_name_or_path: Qwen/Qwen2-VL-2B-Instruct
 min_pixels: 200704
 max_pixels: 401408
 max_new_tokens: 256
-overfit_epochs: 4
+overfit_epochs: 16
 training:
   lora_r: 16
   lora_alpha: 32

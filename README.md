@@ -62,7 +62,7 @@ ordinary regression tests run on CPU; model training/inference require CUDA.
 After training, run an actual prediction:
 
 ```bash
-python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v4/adapter_joint/best --image path/to/document.png
+python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v5/adapter_joint/best --image path/to/document.png
 ```
 
 ## Decisions and limits

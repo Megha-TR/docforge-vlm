@@ -24,9 +24,10 @@ a shorter diagnostic budget. Its log was retained. The completed two-epoch run u
 a fresh directory and fresh adapter; no interrupted weights were treated as final.
 
 The generated `docforge-gpu-diagnostic.zip` is 42,051,558 bytes and contains the run,
-processor, adapter, raw predictions and logs. Its presence in Colab was verified;
-transfer through the embedded browser was not verified. Preserve it before ending
-the runtime. This repository does not include model weights or generated datasets.
+processor, adapter, raw predictions and logs. Its Google Drive copy was verified
+against the runtime file using SHA-256:
+`9119c5184ea545efb05d30cbc8bcacca15bb1c6d6995207016a9dd4a20c36570`.
+This repository does not include model weights or generated datasets.
 
 ## Completed zero-shot extraction baseline
 
@@ -47,6 +48,41 @@ The near-ceiling baseline means these synthetic invoice fixtures provide little
 room to demonstrate a fine-tuning gain. Better performance on degraded views in
 this small paired dataset is an observation, not a general robustness claim.
 No LoRA improvement has been measured yet.
+
+The complementary `docforge-extraction-baseline-results.zip` (15,809 bytes) contains
+the baseline predictions/metrics/provenance, report, failures and log. Its Drive copy
+was also checksum-verified:
+`6c4ec7a059d8fe25c68afdbe145d7044b6f345363ebca15eec7bcd57488114e8`.
+The baseline metrics and four raw failures were additionally copied from Colab's
+visible file editor into a local ignored run folder. The two archives together
+preserve the completed extraction evidence.
+
+## Joint diagnostic: four epochs failed
+
+Source `5b4129f`, run `outputs/joint-pilot-v4`, Tesla T4, 12 training examples,
+four epochs / 12 optimizer updates. JSON, schema, document type and fields were
+all perfect on these training examples. Manipulation detection was not:
+
+- Tamper accuracy: 0.5; precision: 0.5; recall: 0.83333; F1: 0.625.
+- Confusion counts: TP=5, FP=5, FN=1, TN=1; FPR=5/6, coverage=1.
+- Edit-type accuracy and complete joint-document exact match: 4/12.
+- Mean generation latency: approximately 9.61 seconds/image.
+- Final training-batch loss: approximately 0.01245. Gradient norms were nonzero
+  at every update (approximately 0.129–0.567 before clipping).
+- The required learning gate failed. Full training and held-out joint evaluation
+  did not start; perfect field extraction did not conceal classification failure.
+
+The failed run, checkpoint, predictions, logs, and rendering/font provenance were
+saved as `docforge-joint-pilot-v4.zip` (28,209,222 bytes), with verified Drive SHA-256
+`a8666ec587ff99734414c00cb1d0c6514b4fb7ac6f7fa4918cd052aa2b6ea784`.
+Its configuration is retained as `configs/joint_diagnostic_4epoch.yaml`.
+
+The next predeclared diagnostic uses a fresh `outputs/joint-pilot-v5` directory and
+16 overfit epochs instead of four. Everything else, including the two-epoch full
+training/ablation budget, remains unchanged. This tests insufficient optimization
+budget as a hypothesis; success is not assumed. No joint test scores were inspected
+to make this change. Cross-machine rendering fingerprints differed despite matching
+field targets, so the actual Colab images were reviewed and font provenance saved.
 
 ## Pending
 

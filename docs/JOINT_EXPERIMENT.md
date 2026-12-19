@@ -56,6 +56,11 @@ training or the matched ablation can start. If it fails, inspect actual raw outp
 and gradients and revise the next experiment; passing extraction alone does not
 establish that manipulation detection learns.
 
+The initial four-epoch diagnostic failed classification despite perfect extraction.
+Its checkpoint and configuration are preserved. The current fresh v5 run extends
+only the diagnostic to 16 epochs; it does not increase the full training/ablation
+budget. See `GPU_RUN_LOG.md` for the observed negative result and this decision.
+
 The extraction-only ablation uses the **same images, seed, LoRA targets, epochs,
 batch sizes, and validation selection**, with classification removed from prompts
 and targets. Compare field metrics against the joint model to measure task
@@ -78,7 +83,7 @@ must not be mixed with this generated data.
 ## Demo after a checkpoint exists
 
 ```bash
-python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v4/adapter_joint/best --image path/to/document.png
+python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v5/adapter_joint/best --image path/to/document.png
 ```
 
 For the completed extraction diagnostic checkpoint, use `--task extraction` and
