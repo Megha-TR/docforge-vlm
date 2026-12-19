@@ -126,10 +126,15 @@ def score(rows, predictions):
         if label != prediction:
             failures.append(row_id)
     n = len(gold)
+    positives = sum(label != 'none' for label in gold.values())
+    negatives = n - positives
     return {'n': n, 'unique_sources': len({r['source_id'] for r in rows}),
             'category_accuracy': correct/n if n else 0,
             'detection_accuracy': (tp+tn)/n if n else 0,
             'coverage': covered/n if n else 0,
+            'detection_recall_including_abstentions': tp/positives if positives else None,
+            'clean_acceptance_rate_including_abstentions': tn/negatives if negatives else None,
+            'false_positive_rate_on_covered_clean': fp/(fp+tn) if fp+tn else None,
             'confusion_on_covered': {'tp':tp,'fp':fp,'fn':fn,'tn':tn},
             'failure_ids': failures, 'abstentions': n-covered}
 
