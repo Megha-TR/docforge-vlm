@@ -6,7 +6,9 @@ The scope has been narrowed after the joint tamper-learning diagnostics failed.
 DocForge now provides evidence-based arithmetic/date checks on supplied extracted
 fields and an experimental Qwen visual check for duplicated fields, conspicuous
 font mismatches, and colored background patches. **This reduced goal is not yet
-fully validated.** The visual feasibility run and independent evaluation are pending.
+fully validated.** The fixed 72-image visual test completed: Qwen predicted none for every image
+and missed all 36 issues. No visual category passed the preset screen.
+See [measured visual results](docs/VISUAL_ISSUE_RESULTS.md).
 See [the reduced scope, usage and completion criteria](docs/DOCUMENT_ISSUES.md).
 The older tamper experiments below are retained as research history.
 

@@ -148,3 +148,16 @@ comparison or ablation ran. Drive backup `joint-pilot-v7-62702b1f.zip` verified 
 
 The user then authorized a reduced goal: obvious document issues and consistency
 checking, rather than inferring authenticity. See DOCUMENT_ISSUES.md.
+
+## Fixed visual issue evaluation
+
+The reduced-scope zero-shot evaluation completed on 72 images / 36 paired sources
+with three document types, four layouts and benign styling controls. Strict JSON
+coverage was zero because all outputs were fenced. Separate disclosed CPU
+rescoring removed only the outer Markdown fence: every category was none,
+TP=0 FP=0 FN=36 TN=36, accuracy .5, recall 0, normalized coverage 1.0.
+No category passed the fixed screen. See VISUAL_ISSUE_RESULTS.md and its complete
+machine-readable companion for raw predictions, hashes and failure analysis.
+The checksum-verified rescored Drive bundle is
+`consistency-validation-v1-rescored-evaluation.zip`, SHA-256
+`93c1d5f22a8fc1b16224c9f91c7009383a24694d70971874a37c76599e397424`.

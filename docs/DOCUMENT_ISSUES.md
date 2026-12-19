@@ -95,3 +95,17 @@ misses, coverage, and breakdowns by document type, benign styling and issue fami
 Do not revise the prompt using this evaluation set. Further revisions require a
 fresh evaluation set. Even a perfect result here would require independent
 real-document validation: these examples still share the same synthetic renderer.
+
+## Observed outcome
+
+The fixed 72-image test completed on T4. After a disclosed formatting-only
+normalization, Qwen predicted none on every image. All three issue families failed
+the preset screen, each with 0/12 positives detected. The original strict JSON
+coverage was zero because every response used Markdown fences; those scores and
+raw responses remain preserved alongside the normalized scores. See
+[the measured result and failure analysis](VISUAL_ISSUE_RESULTS.md).
+
+The visual CLI remains experimental and must not be presented as a successful
+detector. This result supports rejecting this exact zero-shot setup; it does not
+prove that all Qwen variants, crops, or supervised visual approaches cannot work.
+The deterministic rules are a separate working component on supplied fields.

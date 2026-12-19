@@ -1,0 +1,2199 @@
+{
+  "source_commit": "f6ef4f14398efc591808a1707e1f5d9e5283fab0",
+  "rescoring_commit": "13866dc",
+  "model": "Qwen/Qwen2-VL-2B-Instruct",
+  "model_revision": "1860c46f12b7449d0f5b426a7474ab715342bc65",
+  "protocol": {
+    "suite": "validation-v1",
+    "seed": 20261219,
+    "system_prompt": "Inspect visible document formatting. Return only JSON. Do not assess authenticity.",
+    "user_prompt": "Look only for obvious formatting issues: duplicate_field (a field value visibly repeated in an unrelated empty area), font_mismatch (one field value much larger than other field values), or background_patch (one field value on a conspicuous colored rectangle inconsistent with other values). Different heading/label sizes, consistently bold values, and consistently colored value backgrounds are normal. A consistent document has issue_type none. If you cannot tell, use uncertain. Return exactly {\"issue_type\":\"none|duplicate_field|font_mismatch|background_patch|uncertain\",\"evidence\":\"brief visible observation and field/location, or no obvious issue detected\"}. Do not infer editing history or claim fraud.",
+    "decision_rule": "Retain a visual category only if at least 10 of its 12 positives have the exact issue category and at least 10 of its 12 paired negatives are none. Abstentions are errors. No prompt tuning on this suite.",
+    "limits": "36 paired synthetic sources, 72 images; not real-world or unseen-renderer evidence."
+  },
+  "metrics": {
+    "n": 72,
+    "unique_sources": 36,
+    "category_accuracy": 0.5,
+    "detection_accuracy": 0.5,
+    "coverage": 1.0,
+    "detection_recall_including_abstentions": 0.0,
+    "clean_acceptance_rate_including_abstentions": 1.0,
+    "false_positive_rate_on_covered_clean": 0.0,
+    "confusion_on_covered": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 36,
+      "tn": 36
+    },
+    "failure_ids": [
+      "bank_statement-background_patch-layout-2-background_patch",
+      "bank_statement-duplicate_field-layout-0-duplicate_field",
+      "invoice-background_patch-layout-0-background_patch",
+      "bank_statement-background_patch-layout-0-background_patch",
+      "id_card-background_patch-layout-0-background_patch",
+      "bank_statement-background_patch-layout-1-background_patch",
+      "invoice-background_patch-layout-2-background_patch",
+      "id_card-font_mismatch-layout-3-font_mismatch",
+      "id_card-duplicate_field-layout-0-duplicate_field",
+      "invoice-duplicate_field-layout-1-duplicate_field",
+      "bank_statement-font_mismatch-layout-1-font_mismatch",
+      "id_card-font_mismatch-layout-2-font_mismatch",
+      "invoice-duplicate_field-layout-0-duplicate_field",
+      "invoice-font_mismatch-layout-3-font_mismatch",
+      "bank_statement-duplicate_field-layout-3-duplicate_field",
+      "bank_statement-background_patch-layout-3-background_patch",
+      "invoice-background_patch-layout-3-background_patch",
+      "invoice-font_mismatch-layout-1-font_mismatch",
+      "id_card-font_mismatch-layout-0-font_mismatch",
+      "id_card-font_mismatch-layout-1-font_mismatch",
+      "bank_statement-font_mismatch-layout-2-font_mismatch",
+      "id_card-duplicate_field-layout-2-duplicate_field",
+      "id_card-background_patch-layout-2-background_patch",
+      "id_card-background_patch-layout-1-background_patch",
+      "id_card-duplicate_field-layout-3-duplicate_field",
+      "bank_statement-duplicate_field-layout-1-duplicate_field",
+      "id_card-duplicate_field-layout-1-duplicate_field",
+      "bank_statement-font_mismatch-layout-0-font_mismatch",
+      "bank_statement-duplicate_field-layout-2-duplicate_field",
+      "invoice-font_mismatch-layout-2-font_mismatch",
+      "invoice-font_mismatch-layout-0-font_mismatch",
+      "id_card-background_patch-layout-3-background_patch",
+      "invoice-duplicate_field-layout-3-duplicate_field",
+      "bank_statement-font_mismatch-layout-3-font_mismatch",
+      "invoice-duplicate_field-layout-2-duplicate_field",
+      "invoice-background_patch-layout-1-background_patch"
+    ],
+    "abstentions": 0,
+    "by_document_type": {
+      "id_card": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.5,
+        "detection_accuracy": 0.5,
+        "coverage": 1.0,
+        "detection_recall_including_abstentions": 0.0,
+        "clean_acceptance_rate_including_abstentions": 1.0,
+        "false_positive_rate_on_covered_clean": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 12,
+          "tn": 12
+        },
+        "failure_ids": [
+          "id_card-background_patch-layout-0-background_patch",
+          "id_card-font_mismatch-layout-3-font_mismatch",
+          "id_card-duplicate_field-layout-0-duplicate_field",
+          "id_card-font_mismatch-layout-2-font_mismatch",
+          "id_card-font_mismatch-layout-0-font_mismatch",
+          "id_card-font_mismatch-layout-1-font_mismatch",
+          "id_card-duplicate_field-layout-2-duplicate_field",
+          "id_card-background_patch-layout-2-background_patch",
+          "id_card-background_patch-layout-1-background_patch",
+          "id_card-duplicate_field-layout-3-duplicate_field",
+          "id_card-duplicate_field-layout-1-duplicate_field",
+          "id_card-background_patch-layout-3-background_patch"
+        ],
+        "abstentions": 0
+      },
+      "invoice": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.5,
+        "detection_accuracy": 0.5,
+        "coverage": 1.0,
+        "detection_recall_including_abstentions": 0.0,
+        "clean_acceptance_rate_including_abstentions": 1.0,
+        "false_positive_rate_on_covered_clean": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 12,
+          "tn": 12
+        },
+        "failure_ids": [
+          "invoice-background_patch-layout-0-background_patch",
+          "invoice-background_patch-layout-2-background_patch",
+          "invoice-duplicate_field-layout-1-duplicate_field",
+          "invoice-duplicate_field-layout-0-duplicate_field",
+          "invoice-font_mismatch-layout-3-font_mismatch",
+          "invoice-background_patch-layout-3-background_patch",
+          "invoice-font_mismatch-layout-1-font_mismatch",
+          "invoice-font_mismatch-layout-2-font_mismatch",
+          "invoice-font_mismatch-layout-0-font_mismatch",
+          "invoice-duplicate_field-layout-3-duplicate_field",
+          "invoice-duplicate_field-layout-2-duplicate_field",
+          "invoice-background_patch-layout-1-background_patch"
+        ],
+        "abstentions": 0
+      },
+      "bank_statement": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.5,
+        "detection_accuracy": 0.5,
+        "coverage": 1.0,
+        "detection_recall_including_abstentions": 0.0,
+        "clean_acceptance_rate_including_abstentions": 1.0,
+        "false_positive_rate_on_covered_clean": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 12,
+          "tn": 12
+        },
+        "failure_ids": [
+          "bank_statement-background_patch-layout-2-background_patch",
+          "bank_statement-duplicate_field-layout-0-duplicate_field",
+          "bank_statement-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-1-background_patch",
+          "bank_statement-font_mismatch-layout-1-font_mismatch",
+          "bank_statement-duplicate_field-layout-3-duplicate_field",
+          "bank_statement-background_patch-layout-3-background_patch",
+          "bank_statement-font_mismatch-layout-2-font_mismatch",
+          "bank_statement-duplicate_field-layout-1-duplicate_field",
+          "bank_statement-font_mismatch-layout-0-font_mismatch",
+          "bank_statement-duplicate_field-layout-2-duplicate_field",
+          "bank_statement-font_mismatch-layout-3-font_mismatch"
+        ],
+        "abstentions": 0
+      }
+    },
+    "by_benign_style": {
+      "standard": {
+        "n": 36,
+        "unique_sources": 18,
+        "category_accuracy": 0.5,
+        "detection_accuracy": 0.5,
+        "coverage": 1.0,
+        "detection_recall_including_abstentions": 0.0,
+        "clean_acceptance_rate_including_abstentions": 1.0,
+        "false_positive_rate_on_covered_clean": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 18,
+          "tn": 18
+        },
+        "failure_ids": [
+          "bank_statement-duplicate_field-layout-0-duplicate_field",
+          "invoice-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-0-background_patch",
+          "id_card-background_patch-layout-0-background_patch",
+          "id_card-font_mismatch-layout-3-font_mismatch",
+          "id_card-duplicate_field-layout-0-duplicate_field",
+          "invoice-duplicate_field-layout-0-duplicate_field",
+          "invoice-font_mismatch-layout-3-font_mismatch",
+          "bank_statement-duplicate_field-layout-3-duplicate_field",
+          "bank_statement-background_patch-layout-3-background_patch",
+          "invoice-background_patch-layout-3-background_patch",
+          "id_card-font_mismatch-layout-0-font_mismatch",
+          "id_card-duplicate_field-layout-3-duplicate_field",
+          "bank_statement-font_mismatch-layout-0-font_mismatch",
+          "invoice-font_mismatch-layout-0-font_mismatch",
+          "id_card-background_patch-layout-3-background_patch",
+          "invoice-duplicate_field-layout-3-duplicate_field",
+          "bank_statement-font_mismatch-layout-3-font_mismatch"
+        ],
+        "abstentions": 0
+      },
+      "bold_values": {
+        "n": 18,
+        "unique_sources": 9,
+        "category_accuracy": 0.5,
+        "detection_accuracy": 0.5,
+        "coverage": 1.0,
+        "detection_recall_including_abstentions": 0.0,
+        "clean_acceptance_rate_including_abstentions": 1.0,
+        "false_positive_rate_on_covered_clean": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "tn": 9
+        },
+        "failure_ids": [
+          "bank_statement-background_patch-layout-1-background_patch",
+          "invoice-duplicate_field-layout-1-duplicate_field",
+          "bank_statement-font_mismatch-layout-1-font_mismatch",
+          "invoice-font_mismatch-layout-1-font_mismatch",
+          "id_card-font_mismatch-layout-1-font_mismatch",
+          "id_card-background_patch-layout-1-background_patch",
+          "bank_statement-duplicate_field-layout-1-duplicate_field",
+          "id_card-duplicate_field-layout-1-duplicate_field",
+          "invoice-background_patch-layout-1-background_patch"
+        ],
+        "abstentions": 0
+      },
+      "colored_values": {
+        "n": 18,
+        "unique_sources": 9,
+        "category_accuracy": 0.5,
+        "detection_accuracy": 0.5,
+        "coverage": 1.0,
+        "detection_recall_including_abstentions": 0.0,
+        "clean_acceptance_rate_including_abstentions": 1.0,
+        "false_positive_rate_on_covered_clean": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "tn": 9
+        },
+        "failure_ids": [
+          "bank_statement-background_patch-layout-2-background_patch",
+          "invoice-background_patch-layout-2-background_patch",
+          "id_card-font_mismatch-layout-2-font_mismatch",
+          "bank_statement-font_mismatch-layout-2-font_mismatch",
+          "id_card-duplicate_field-layout-2-duplicate_field",
+          "id_card-background_patch-layout-2-background_patch",
+          "bank_statement-duplicate_field-layout-2-duplicate_field",
+          "invoice-font_mismatch-layout-2-font_mismatch",
+          "invoice-duplicate_field-layout-2-duplicate_field"
+        ],
+        "abstentions": 0
+      }
+    },
+    "by_issue_family": {
+      "duplicate_field": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.5,
+        "detection_accuracy": 0.5,
+        "coverage": 1.0,
+        "detection_recall_including_abstentions": 0.0,
+        "clean_acceptance_rate_including_abstentions": 1.0,
+        "false_positive_rate_on_covered_clean": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 12,
+          "tn": 12
+        },
+        "failure_ids": [
+          "bank_statement-duplicate_field-layout-0-duplicate_field",
+          "id_card-duplicate_field-layout-0-duplicate_field",
+          "invoice-duplicate_field-layout-1-duplicate_field",
+          "invoice-duplicate_field-layout-0-duplicate_field",
+          "bank_statement-duplicate_field-layout-3-duplicate_field",
+          "id_card-duplicate_field-layout-2-duplicate_field",
+          "id_card-duplicate_field-layout-3-duplicate_field",
+          "bank_statement-duplicate_field-layout-1-duplicate_field",
+          "id_card-duplicate_field-layout-1-duplicate_field",
+          "bank_statement-duplicate_field-layout-2-duplicate_field",
+          "invoice-duplicate_field-layout-3-duplicate_field",
+          "invoice-duplicate_field-layout-2-duplicate_field"
+        ],
+        "abstentions": 0,
+        "exact_positive_categories": 0,
+        "retain_for_further_validation": false
+      },
+      "font_mismatch": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.5,
+        "detection_accuracy": 0.5,
+        "coverage": 1.0,
+        "detection_recall_including_abstentions": 0.0,
+        "clean_acceptance_rate_including_abstentions": 1.0,
+        "false_positive_rate_on_covered_clean": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 12,
+          "tn": 12
+        },
+        "failure_ids": [
+          "id_card-font_mismatch-layout-3-font_mismatch",
+          "bank_statement-font_mismatch-layout-1-font_mismatch",
+          "id_card-font_mismatch-layout-2-font_mismatch",
+          "invoice-font_mismatch-layout-3-font_mismatch",
+          "invoice-font_mismatch-layout-1-font_mismatch",
+          "id_card-font_mismatch-layout-0-font_mismatch",
+          "id_card-font_mismatch-layout-1-font_mismatch",
+          "bank_statement-font_mismatch-layout-2-font_mismatch",
+          "bank_statement-font_mismatch-layout-0-font_mismatch",
+          "invoice-font_mismatch-layout-2-font_mismatch",
+          "invoice-font_mismatch-layout-0-font_mismatch",
+          "bank_statement-font_mismatch-layout-3-font_mismatch"
+        ],
+        "abstentions": 0,
+        "exact_positive_categories": 0,
+        "retain_for_further_validation": false
+      },
+      "background_patch": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.5,
+        "detection_accuracy": 0.5,
+        "coverage": 1.0,
+        "detection_recall_including_abstentions": 0.0,
+        "clean_acceptance_rate_including_abstentions": 1.0,
+        "false_positive_rate_on_covered_clean": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 12,
+          "tn": 12
+        },
+        "failure_ids": [
+          "bank_statement-background_patch-layout-2-background_patch",
+          "invoice-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-0-background_patch",
+          "id_card-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-1-background_patch",
+          "invoice-background_patch-layout-2-background_patch",
+          "bank_statement-background_patch-layout-3-background_patch",
+          "invoice-background_patch-layout-3-background_patch",
+          "id_card-background_patch-layout-2-background_patch",
+          "id_card-background_patch-layout-1-background_patch",
+          "id_card-background_patch-layout-3-background_patch",
+          "invoice-background_patch-layout-1-background_patch"
+        ],
+        "abstentions": 0,
+        "exact_positive_categories": 0,
+        "retain_for_further_validation": false
+      }
+    },
+    "strict_json_parse_rate": 0.0,
+    "posthoc_change": "Remove only a single whole-response Markdown JSON fence. Prompt, predictions and labels unchanged. Original metrics.json retained."
+  },
+  "original_strict_metrics": {
+    "n": 72,
+    "unique_sources": 36,
+    "category_accuracy": 0.0,
+    "detection_accuracy": 0.0,
+    "coverage": 0.0,
+    "confusion_on_covered": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0
+    },
+    "failure_ids": [
+      "id_card-background_patch-layout-1-none",
+      "bank_statement-background_patch-layout-2-background_patch",
+      "bank_statement-duplicate_field-layout-0-none",
+      "bank_statement-background_patch-layout-1-none",
+      "id_card-duplicate_field-layout-3-none",
+      "invoice-font_mismatch-layout-2-none",
+      "bank_statement-duplicate_field-layout-0-duplicate_field",
+      "bank_statement-duplicate_field-layout-1-none",
+      "invoice-background_patch-layout-2-none",
+      "invoice-background_patch-layout-0-background_patch",
+      "bank_statement-background_patch-layout-0-background_patch",
+      "bank_statement-background_patch-layout-0-none",
+      "id_card-font_mismatch-layout-0-none",
+      "id_card-background_patch-layout-0-background_patch",
+      "bank_statement-background_patch-layout-1-background_patch",
+      "bank_statement-duplicate_field-layout-2-none",
+      "invoice-background_patch-layout-2-background_patch",
+      "id_card-font_mismatch-layout-3-font_mismatch",
+      "id_card-duplicate_field-layout-0-duplicate_field",
+      "bank_statement-background_patch-layout-3-none",
+      "invoice-duplicate_field-layout-1-duplicate_field",
+      "bank_statement-font_mismatch-layout-1-font_mismatch",
+      "bank_statement-font_mismatch-layout-3-none",
+      "id_card-font_mismatch-layout-2-font_mismatch",
+      "invoice-duplicate_field-layout-0-duplicate_field",
+      "invoice-font_mismatch-layout-3-font_mismatch",
+      "bank_statement-background_patch-layout-2-none",
+      "bank_statement-duplicate_field-layout-3-duplicate_field",
+      "bank_statement-font_mismatch-layout-1-none",
+      "invoice-font_mismatch-layout-1-none",
+      "bank_statement-background_patch-layout-3-background_patch",
+      "id_card-font_mismatch-layout-2-none",
+      "bank_statement-font_mismatch-layout-0-none",
+      "bank_statement-font_mismatch-layout-2-none",
+      "invoice-font_mismatch-layout-3-none",
+      "invoice-background_patch-layout-3-background_patch",
+      "invoice-font_mismatch-layout-1-font_mismatch",
+      "id_card-font_mismatch-layout-0-font_mismatch",
+      "id_card-duplicate_field-layout-1-none",
+      "id_card-font_mismatch-layout-1-font_mismatch",
+      "invoice-background_patch-layout-1-none",
+      "id_card-font_mismatch-layout-1-none",
+      "bank_statement-font_mismatch-layout-2-font_mismatch",
+      "id_card-duplicate_field-layout-2-duplicate_field",
+      "id_card-background_patch-layout-0-none",
+      "id_card-background_patch-layout-2-background_patch",
+      "id_card-background_patch-layout-1-background_patch",
+      "invoice-duplicate_field-layout-3-none",
+      "invoice-background_patch-layout-0-none",
+      "id_card-duplicate_field-layout-3-duplicate_field",
+      "bank_statement-duplicate_field-layout-1-duplicate_field",
+      "id_card-duplicate_field-layout-2-none",
+      "invoice-duplicate_field-layout-2-none",
+      "id_card-duplicate_field-layout-1-duplicate_field",
+      "invoice-background_patch-layout-3-none",
+      "bank_statement-font_mismatch-layout-0-font_mismatch",
+      "invoice-duplicate_field-layout-1-none",
+      "id_card-duplicate_field-layout-0-none",
+      "id_card-background_patch-layout-2-none",
+      "invoice-duplicate_field-layout-0-none",
+      "id_card-font_mismatch-layout-3-none",
+      "bank_statement-duplicate_field-layout-2-duplicate_field",
+      "bank_statement-duplicate_field-layout-3-none",
+      "invoice-font_mismatch-layout-2-font_mismatch",
+      "id_card-background_patch-layout-3-none",
+      "invoice-font_mismatch-layout-0-font_mismatch",
+      "id_card-background_patch-layout-3-background_patch",
+      "invoice-font_mismatch-layout-0-none",
+      "invoice-duplicate_field-layout-3-duplicate_field",
+      "bank_statement-font_mismatch-layout-3-font_mismatch",
+      "invoice-duplicate_field-layout-2-duplicate_field",
+      "invoice-background_patch-layout-1-background_patch"
+    ],
+    "abstentions": 72,
+    "by_document_type": {
+      "id_card": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.0,
+        "detection_accuracy": 0.0,
+        "coverage": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "failure_ids": [
+          "id_card-background_patch-layout-1-none",
+          "id_card-duplicate_field-layout-3-none",
+          "id_card-font_mismatch-layout-0-none",
+          "id_card-background_patch-layout-0-background_patch",
+          "id_card-font_mismatch-layout-3-font_mismatch",
+          "id_card-duplicate_field-layout-0-duplicate_field",
+          "id_card-font_mismatch-layout-2-font_mismatch",
+          "id_card-font_mismatch-layout-2-none",
+          "id_card-font_mismatch-layout-0-font_mismatch",
+          "id_card-duplicate_field-layout-1-none",
+          "id_card-font_mismatch-layout-1-font_mismatch",
+          "id_card-font_mismatch-layout-1-none",
+          "id_card-duplicate_field-layout-2-duplicate_field",
+          "id_card-background_patch-layout-0-none",
+          "id_card-background_patch-layout-2-background_patch",
+          "id_card-background_patch-layout-1-background_patch",
+          "id_card-duplicate_field-layout-3-duplicate_field",
+          "id_card-duplicate_field-layout-2-none",
+          "id_card-duplicate_field-layout-1-duplicate_field",
+          "id_card-duplicate_field-layout-0-none",
+          "id_card-background_patch-layout-2-none",
+          "id_card-font_mismatch-layout-3-none",
+          "id_card-background_patch-layout-3-none",
+          "id_card-background_patch-layout-3-background_patch"
+        ],
+        "abstentions": 24
+      },
+      "invoice": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.0,
+        "detection_accuracy": 0.0,
+        "coverage": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "failure_ids": [
+          "invoice-font_mismatch-layout-2-none",
+          "invoice-background_patch-layout-2-none",
+          "invoice-background_patch-layout-0-background_patch",
+          "invoice-background_patch-layout-2-background_patch",
+          "invoice-duplicate_field-layout-1-duplicate_field",
+          "invoice-duplicate_field-layout-0-duplicate_field",
+          "invoice-font_mismatch-layout-3-font_mismatch",
+          "invoice-font_mismatch-layout-1-none",
+          "invoice-font_mismatch-layout-3-none",
+          "invoice-background_patch-layout-3-background_patch",
+          "invoice-font_mismatch-layout-1-font_mismatch",
+          "invoice-background_patch-layout-1-none",
+          "invoice-duplicate_field-layout-3-none",
+          "invoice-background_patch-layout-0-none",
+          "invoice-duplicate_field-layout-2-none",
+          "invoice-background_patch-layout-3-none",
+          "invoice-duplicate_field-layout-1-none",
+          "invoice-duplicate_field-layout-0-none",
+          "invoice-font_mismatch-layout-2-font_mismatch",
+          "invoice-font_mismatch-layout-0-font_mismatch",
+          "invoice-font_mismatch-layout-0-none",
+          "invoice-duplicate_field-layout-3-duplicate_field",
+          "invoice-duplicate_field-layout-2-duplicate_field",
+          "invoice-background_patch-layout-1-background_patch"
+        ],
+        "abstentions": 24
+      },
+      "bank_statement": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.0,
+        "detection_accuracy": 0.0,
+        "coverage": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "failure_ids": [
+          "bank_statement-background_patch-layout-2-background_patch",
+          "bank_statement-duplicate_field-layout-0-none",
+          "bank_statement-background_patch-layout-1-none",
+          "bank_statement-duplicate_field-layout-0-duplicate_field",
+          "bank_statement-duplicate_field-layout-1-none",
+          "bank_statement-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-0-none",
+          "bank_statement-background_patch-layout-1-background_patch",
+          "bank_statement-duplicate_field-layout-2-none",
+          "bank_statement-background_patch-layout-3-none",
+          "bank_statement-font_mismatch-layout-1-font_mismatch",
+          "bank_statement-font_mismatch-layout-3-none",
+          "bank_statement-background_patch-layout-2-none",
+          "bank_statement-duplicate_field-layout-3-duplicate_field",
+          "bank_statement-font_mismatch-layout-1-none",
+          "bank_statement-background_patch-layout-3-background_patch",
+          "bank_statement-font_mismatch-layout-0-none",
+          "bank_statement-font_mismatch-layout-2-none",
+          "bank_statement-font_mismatch-layout-2-font_mismatch",
+          "bank_statement-duplicate_field-layout-1-duplicate_field",
+          "bank_statement-font_mismatch-layout-0-font_mismatch",
+          "bank_statement-duplicate_field-layout-2-duplicate_field",
+          "bank_statement-duplicate_field-layout-3-none",
+          "bank_statement-font_mismatch-layout-3-font_mismatch"
+        ],
+        "abstentions": 24
+      }
+    },
+    "by_benign_style": {
+      "standard": {
+        "n": 36,
+        "unique_sources": 18,
+        "category_accuracy": 0.0,
+        "detection_accuracy": 0.0,
+        "coverage": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "failure_ids": [
+          "bank_statement-duplicate_field-layout-0-none",
+          "id_card-duplicate_field-layout-3-none",
+          "bank_statement-duplicate_field-layout-0-duplicate_field",
+          "invoice-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-0-none",
+          "id_card-font_mismatch-layout-0-none",
+          "id_card-background_patch-layout-0-background_patch",
+          "id_card-font_mismatch-layout-3-font_mismatch",
+          "id_card-duplicate_field-layout-0-duplicate_field",
+          "bank_statement-background_patch-layout-3-none",
+          "bank_statement-font_mismatch-layout-3-none",
+          "invoice-duplicate_field-layout-0-duplicate_field",
+          "invoice-font_mismatch-layout-3-font_mismatch",
+          "bank_statement-duplicate_field-layout-3-duplicate_field",
+          "bank_statement-background_patch-layout-3-background_patch",
+          "bank_statement-font_mismatch-layout-0-none",
+          "invoice-font_mismatch-layout-3-none",
+          "invoice-background_patch-layout-3-background_patch",
+          "id_card-font_mismatch-layout-0-font_mismatch",
+          "id_card-background_patch-layout-0-none",
+          "invoice-duplicate_field-layout-3-none",
+          "invoice-background_patch-layout-0-none",
+          "id_card-duplicate_field-layout-3-duplicate_field",
+          "invoice-background_patch-layout-3-none",
+          "bank_statement-font_mismatch-layout-0-font_mismatch",
+          "id_card-duplicate_field-layout-0-none",
+          "invoice-duplicate_field-layout-0-none",
+          "id_card-font_mismatch-layout-3-none",
+          "bank_statement-duplicate_field-layout-3-none",
+          "id_card-background_patch-layout-3-none",
+          "invoice-font_mismatch-layout-0-font_mismatch",
+          "id_card-background_patch-layout-3-background_patch",
+          "invoice-font_mismatch-layout-0-none",
+          "invoice-duplicate_field-layout-3-duplicate_field",
+          "bank_statement-font_mismatch-layout-3-font_mismatch"
+        ],
+        "abstentions": 36
+      },
+      "bold_values": {
+        "n": 18,
+        "unique_sources": 9,
+        "category_accuracy": 0.0,
+        "detection_accuracy": 0.0,
+        "coverage": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "failure_ids": [
+          "id_card-background_patch-layout-1-none",
+          "bank_statement-background_patch-layout-1-none",
+          "bank_statement-duplicate_field-layout-1-none",
+          "bank_statement-background_patch-layout-1-background_patch",
+          "invoice-duplicate_field-layout-1-duplicate_field",
+          "bank_statement-font_mismatch-layout-1-font_mismatch",
+          "bank_statement-font_mismatch-layout-1-none",
+          "invoice-font_mismatch-layout-1-none",
+          "invoice-font_mismatch-layout-1-font_mismatch",
+          "id_card-duplicate_field-layout-1-none",
+          "id_card-font_mismatch-layout-1-font_mismatch",
+          "invoice-background_patch-layout-1-none",
+          "id_card-font_mismatch-layout-1-none",
+          "id_card-background_patch-layout-1-background_patch",
+          "bank_statement-duplicate_field-layout-1-duplicate_field",
+          "id_card-duplicate_field-layout-1-duplicate_field",
+          "invoice-duplicate_field-layout-1-none",
+          "invoice-background_patch-layout-1-background_patch"
+        ],
+        "abstentions": 18
+      },
+      "colored_values": {
+        "n": 18,
+        "unique_sources": 9,
+        "category_accuracy": 0.0,
+        "detection_accuracy": 0.0,
+        "coverage": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "failure_ids": [
+          "bank_statement-background_patch-layout-2-background_patch",
+          "invoice-font_mismatch-layout-2-none",
+          "invoice-background_patch-layout-2-none",
+          "bank_statement-duplicate_field-layout-2-none",
+          "invoice-background_patch-layout-2-background_patch",
+          "id_card-font_mismatch-layout-2-font_mismatch",
+          "bank_statement-background_patch-layout-2-none",
+          "id_card-font_mismatch-layout-2-none",
+          "bank_statement-font_mismatch-layout-2-none",
+          "bank_statement-font_mismatch-layout-2-font_mismatch",
+          "id_card-duplicate_field-layout-2-duplicate_field",
+          "id_card-background_patch-layout-2-background_patch",
+          "id_card-duplicate_field-layout-2-none",
+          "invoice-duplicate_field-layout-2-none",
+          "id_card-background_patch-layout-2-none",
+          "bank_statement-duplicate_field-layout-2-duplicate_field",
+          "invoice-font_mismatch-layout-2-font_mismatch",
+          "invoice-duplicate_field-layout-2-duplicate_field"
+        ],
+        "abstentions": 18
+      }
+    },
+    "by_issue_family": {
+      "duplicate_field": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.0,
+        "detection_accuracy": 0.0,
+        "coverage": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "failure_ids": [
+          "bank_statement-duplicate_field-layout-0-none",
+          "id_card-duplicate_field-layout-3-none",
+          "bank_statement-duplicate_field-layout-0-duplicate_field",
+          "bank_statement-duplicate_field-layout-1-none",
+          "bank_statement-duplicate_field-layout-2-none",
+          "id_card-duplicate_field-layout-0-duplicate_field",
+          "invoice-duplicate_field-layout-1-duplicate_field",
+          "invoice-duplicate_field-layout-0-duplicate_field",
+          "bank_statement-duplicate_field-layout-3-duplicate_field",
+          "id_card-duplicate_field-layout-1-none",
+          "id_card-duplicate_field-layout-2-duplicate_field",
+          "invoice-duplicate_field-layout-3-none",
+          "id_card-duplicate_field-layout-3-duplicate_field",
+          "bank_statement-duplicate_field-layout-1-duplicate_field",
+          "id_card-duplicate_field-layout-2-none",
+          "invoice-duplicate_field-layout-2-none",
+          "id_card-duplicate_field-layout-1-duplicate_field",
+          "invoice-duplicate_field-layout-1-none",
+          "id_card-duplicate_field-layout-0-none",
+          "invoice-duplicate_field-layout-0-none",
+          "bank_statement-duplicate_field-layout-2-duplicate_field",
+          "bank_statement-duplicate_field-layout-3-none",
+          "invoice-duplicate_field-layout-3-duplicate_field",
+          "invoice-duplicate_field-layout-2-duplicate_field"
+        ],
+        "abstentions": 24,
+        "exact_positive_categories": 0,
+        "retain_for_further_validation": false
+      },
+      "font_mismatch": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.0,
+        "detection_accuracy": 0.0,
+        "coverage": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "failure_ids": [
+          "invoice-font_mismatch-layout-2-none",
+          "id_card-font_mismatch-layout-0-none",
+          "id_card-font_mismatch-layout-3-font_mismatch",
+          "bank_statement-font_mismatch-layout-1-font_mismatch",
+          "bank_statement-font_mismatch-layout-3-none",
+          "id_card-font_mismatch-layout-2-font_mismatch",
+          "invoice-font_mismatch-layout-3-font_mismatch",
+          "bank_statement-font_mismatch-layout-1-none",
+          "invoice-font_mismatch-layout-1-none",
+          "id_card-font_mismatch-layout-2-none",
+          "bank_statement-font_mismatch-layout-0-none",
+          "bank_statement-font_mismatch-layout-2-none",
+          "invoice-font_mismatch-layout-3-none",
+          "invoice-font_mismatch-layout-1-font_mismatch",
+          "id_card-font_mismatch-layout-0-font_mismatch",
+          "id_card-font_mismatch-layout-1-font_mismatch",
+          "id_card-font_mismatch-layout-1-none",
+          "bank_statement-font_mismatch-layout-2-font_mismatch",
+          "bank_statement-font_mismatch-layout-0-font_mismatch",
+          "id_card-font_mismatch-layout-3-none",
+          "invoice-font_mismatch-layout-2-font_mismatch",
+          "invoice-font_mismatch-layout-0-font_mismatch",
+          "invoice-font_mismatch-layout-0-none",
+          "bank_statement-font_mismatch-layout-3-font_mismatch"
+        ],
+        "abstentions": 24,
+        "exact_positive_categories": 0,
+        "retain_for_further_validation": false
+      },
+      "background_patch": {
+        "n": 24,
+        "unique_sources": 12,
+        "category_accuracy": 0.0,
+        "detection_accuracy": 0.0,
+        "coverage": 0.0,
+        "confusion_on_covered": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0
+        },
+        "failure_ids": [
+          "id_card-background_patch-layout-1-none",
+          "bank_statement-background_patch-layout-2-background_patch",
+          "bank_statement-background_patch-layout-1-none",
+          "invoice-background_patch-layout-2-none",
+          "invoice-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-0-none",
+          "id_card-background_patch-layout-0-background_patch",
+          "bank_statement-background_patch-layout-1-background_patch",
+          "invoice-background_patch-layout-2-background_patch",
+          "bank_statement-background_patch-layout-3-none",
+          "bank_statement-background_patch-layout-2-none",
+          "bank_statement-background_patch-layout-3-background_patch",
+          "invoice-background_patch-layout-3-background_patch",
+          "invoice-background_patch-layout-1-none",
+          "id_card-background_patch-layout-0-none",
+          "id_card-background_patch-layout-2-background_patch",
+          "id_card-background_patch-layout-1-background_patch",
+          "invoice-background_patch-layout-0-none",
+          "invoice-background_patch-layout-3-none",
+          "id_card-background_patch-layout-2-none",
+          "id_card-background_patch-layout-3-none",
+          "id_card-background_patch-layout-3-background_patch",
+          "invoice-background_patch-layout-1-background_patch"
+        ],
+        "abstentions": 24,
+        "exact_positive_categories": 0,
+        "retain_for_further_validation": false
+      }
+    }
+  },
+  "manifest": {
+    "examples.jsonl": "b1926a282cffb046da24fc0455e1ef680605a5ff2950e107c46af73af859e53d",
+    "images/bank_statement-background_patch-layout-0-background_patch.png": "f4f6e213412f5c5d0641c2dc78a27a6d2611e7050ebf875e30dd67846bb10c9c",
+    "images/bank_statement-background_patch-layout-0-none.png": "9af568921baff9c9011a09411c06d8902f0ffcd000afb4eb671ae2eaf04e9de5",
+    "images/bank_statement-background_patch-layout-1-background_patch.png": "41129ec2162bb4f84a0725573dd5ea48a1f3843ae97b208cf3e592d35aeb695d",
+    "images/bank_statement-background_patch-layout-1-none.png": "7bf619dbae0b569f1ed7f7bac5b1a850f961b4e55381aa7b7e149746abf6c9d5",
+    "images/bank_statement-background_patch-layout-2-background_patch.png": "7cf4a28c9027c3b87188f2871861975f6207922112c1e3d9cbf5536688e2bdb1",
+    "images/bank_statement-background_patch-layout-2-none.png": "1ab2cee93fce93159aa059f34d6af2e6f0e046da73374d3a1773787c20881807",
+    "images/bank_statement-background_patch-layout-3-background_patch.png": "296c0b14cdeae0c52ae1905cf7d30a47d32a6f9958d057a1864783d3d3b4d36a",
+    "images/bank_statement-background_patch-layout-3-none.png": "ee2b80687fdbfaed2d6071fe10a2731614653b8a78560f12e07cb77ac1fb0b86",
+    "images/bank_statement-duplicate_field-layout-0-duplicate_field.png": "99d705fda42bf79381b77895f7005dc993ae1ba625c1db9bc24632644fe9925c",
+    "images/bank_statement-duplicate_field-layout-0-none.png": "da704c01cc690c06660b9d358305cbdaa3421817f47274a5196d56b59c16fd9b",
+    "images/bank_statement-duplicate_field-layout-1-duplicate_field.png": "e2994ceaccf4e5c56ad85e49b055132194cfab728d91295bc1d5304544d4d706",
+    "images/bank_statement-duplicate_field-layout-1-none.png": "748987722164013108b06bff37eeffb8e5d83e7428fbb440c7c1f803d6b5573a",
+    "images/bank_statement-duplicate_field-layout-2-duplicate_field.png": "f0baf0e139a465f113d43be093e1018425bdc4b87d71d81e7ae5dd4083fe048d",
+    "images/bank_statement-duplicate_field-layout-2-none.png": "167405ab2561df2b01a7efe32a2ff02c02395764a836fa5afbfdd751daa14b23",
+    "images/bank_statement-duplicate_field-layout-3-duplicate_field.png": "dd1cc25e275acc3dc0c4580deed65b5a981e88d65f1c989123a98c7a19bcf504",
+    "images/bank_statement-duplicate_field-layout-3-none.png": "6e22dbf2b6f5213aa57d57bc0e36c69bb63a5f5ed3083f0c8a7a22af9ecf32e7",
+    "images/bank_statement-font_mismatch-layout-0-font_mismatch.png": "79331b192a08a92c63f1e8193c2b75fd8060102f0b16726f8eb07c39b24bee01",
+    "images/bank_statement-font_mismatch-layout-0-none.png": "b0ad34ffa4abfe563217b2a1dbbc6ccbc3b67c1cccfaf494ae7f651ac4df9ba0",
+    "images/bank_statement-font_mismatch-layout-1-font_mismatch.png": "8d080f7729703fe62aadebca590af731bd5568d8a521df0d741b3a8637f9fc79",
+    "images/bank_statement-font_mismatch-layout-1-none.png": "6d5275121b44619af74285466e31d0626e40de7e74b3ad0d1ca4b6b879bc422f",
+    "images/bank_statement-font_mismatch-layout-2-font_mismatch.png": "cbdad354002fc64a5b32888d4860958879ba9f32dea40ecaa07af6dcc08248ae",
+    "images/bank_statement-font_mismatch-layout-2-none.png": "dd90e590fb5a0fe815dcad09b8b29cc191b0f2ee35cc314fd03c63f3d4c524e1",
+    "images/bank_statement-font_mismatch-layout-3-font_mismatch.png": "53b1208b42bd0471dd6edac5c7b9cfb1754b5186a081a38c9b16286428e5dd50",
+    "images/bank_statement-font_mismatch-layout-3-none.png": "44323440eb373b24c096a51bfb6b1a985f53ba3ca4a68e672cc4e853ab13ceaf",
+    "images/id_card-background_patch-layout-0-background_patch.png": "cbf06a851e1e5a7c0e05b1f4568b204fce24625e02b1cddfb0e27af1aa9f7e32",
+    "images/id_card-background_patch-layout-0-none.png": "4d6ce09c9d0417631fe7e4f178d2a61ff28093d10d3d52616885ff18be168880",
+    "images/id_card-background_patch-layout-1-background_patch.png": "c27c9cd636a2372a6beb3e39a60317886cae6bfd2cfcfe2e73c27de4bcde3ebc",
+    "images/id_card-background_patch-layout-1-none.png": "17939bf0843790159d4a6a0547451eccc1f5b18ba1ba86cc9e6648115559547a",
+    "images/id_card-background_patch-layout-2-background_patch.png": "01aecaccfc020a14d472ffedcdba15ea8e3f7975a94c6fa7b0f36b8119ee0fb0",
+    "images/id_card-background_patch-layout-2-none.png": "afc6765a73029c493b83bcca7ef7f8d0aca16d41201e7f06396b9e7c531e0de9",
+    "images/id_card-background_patch-layout-3-background_patch.png": "a1ff1f91ab74dfa89d263a313db6a15d2c8a55ee8b9f15c78975fa690d68515a",
+    "images/id_card-background_patch-layout-3-none.png": "5bd240895362fb633d1df9b088098be48c9df7e4495d3a738b5edb32f192573b",
+    "images/id_card-duplicate_field-layout-0-duplicate_field.png": "cad4e94aad6a5bc6556d9eea8bea25b2c227cc99300dd51f60b376edce034235",
+    "images/id_card-duplicate_field-layout-0-none.png": "4d9071597b53cef2462e5443cb3a69a91cc20f66fda1aced176bafe935fdcce3",
+    "images/id_card-duplicate_field-layout-1-duplicate_field.png": "ae78fdb45c52a86baccadf5b80978af553d4eeb68df6685f1f119f2aec89364c",
+    "images/id_card-duplicate_field-layout-1-none.png": "99fed84e05532ece12e1aa732aafd3bb1cfd9067cb6384e5d2c7db0b70468aa8",
+    "images/id_card-duplicate_field-layout-2-duplicate_field.png": "19b1fc48caacb42d76d35cf8d69e411e8348442038c8302335661720a028b4df",
+    "images/id_card-duplicate_field-layout-2-none.png": "ca99a8c801fac7183f5ab12b0c7373849fdc2435bfd86f51deaff0aa76a85134",
+    "images/id_card-duplicate_field-layout-3-duplicate_field.png": "101717e4d67b2ab690b5bbd0a3b6c80a5ba8767ac557162a511ea41e6e3e6c32",
+    "images/id_card-duplicate_field-layout-3-none.png": "edcdcc816d7688eeecf5c6e2a005b4c894908884cea85c97c522b2954debecd2",
+    "images/id_card-font_mismatch-layout-0-font_mismatch.png": "20d2a16d832424a8dd831d0783b8a663ee9f63de744a057077534107babed8a3",
+    "images/id_card-font_mismatch-layout-0-none.png": "7b7cc0386d2892dc52bf7988861cdf969594f946f418052e3f571da4387a2795",
+    "images/id_card-font_mismatch-layout-1-font_mismatch.png": "7c1fe74f4a86aaa499d6086212acc15aaed11ac153fe6328e550c4913dc2756b",
+    "images/id_card-font_mismatch-layout-1-none.png": "394e2669d3b655e932dee3c2a7546f38352b85aabd209a8db93f8f81741b2f80",
+    "images/id_card-font_mismatch-layout-2-font_mismatch.png": "19810ecffa394d3d17fb14afddcf5647948dbdd691b913bb31643920e4ba65dd",
+    "images/id_card-font_mismatch-layout-2-none.png": "1de8159dbf7ed7111319fb95170c3571a611070c7d1ca7dd4de24c0338578eb5",
+    "images/id_card-font_mismatch-layout-3-font_mismatch.png": "3a71c4f7185b86bbc92e5c9ce4117ee32181dd4581cbed8c74460bd7f114ecd7",
+    "images/id_card-font_mismatch-layout-3-none.png": "7eebf767bf8cf1832603415db8fe8bab8251492171beff82886ed35444523e30",
+    "images/invoice-background_patch-layout-0-background_patch.png": "bee0822e484710a8c831a6b305fdd00249b5ddeb1f2998ee23dbeeed06dfd4b8",
+    "images/invoice-background_patch-layout-0-none.png": "ecf06758db8421b2d4fc2022eb7146d811a955fe023609a50f7e539562d35bed",
+    "images/invoice-background_patch-layout-1-background_patch.png": "fb5568595f80f1896020deea3224c87b84d13a18678bb3db9070d57a223ae38d",
+    "images/invoice-background_patch-layout-1-none.png": "2f2c214057fd87199d3e315c6638ed080ac39822e49a1aab6f9cea92ecefe524",
+    "images/invoice-background_patch-layout-2-background_patch.png": "f1086726f4fae176820c7810a6c217795a0db188aabe0300e00c07a0f29ce864",
+    "images/invoice-background_patch-layout-2-none.png": "a6080761df75edad02f9c4c6960fe9edc25bcc569461ee6a1f8b237852f2eace",
+    "images/invoice-background_patch-layout-3-background_patch.png": "e1708a9a75e8cfa937104ae4e7bdae6c04be1db85052b6ee0d998dd71608b178",
+    "images/invoice-background_patch-layout-3-none.png": "9c849f3bd41fb38f9210e910ef18c745a87faaf899875725268ed5dcdb4b3c54",
+    "images/invoice-duplicate_field-layout-0-duplicate_field.png": "feb700fb1ebec3f6a59bdeaa0ba2133bc81133fc05e5c0cef6cd4cd3899ca990",
+    "images/invoice-duplicate_field-layout-0-none.png": "761a6634087d1373f5a95f7e348294e3abbe5137df3b5c1819de345dcad8c165",
+    "images/invoice-duplicate_field-layout-1-duplicate_field.png": "33a5dac0a3494e7be4dc9f737c485f089b8209e778331819aa776016650bace9",
+    "images/invoice-duplicate_field-layout-1-none.png": "6663c719a42f9d884f07dca53625d98c9838fee39ded13131029ffb254cd2e8d",
+    "images/invoice-duplicate_field-layout-2-duplicate_field.png": "a840329a179a34426f4cde7677863ba764c19263e31b48b9668892900f835627",
+    "images/invoice-duplicate_field-layout-2-none.png": "ca27e4a61fd1e7d59c24f1a4254de732b4da12037fd415fb60a878d7ea68a53e",
+    "images/invoice-duplicate_field-layout-3-duplicate_field.png": "a16ac6f1f64076ed7f7949100019d4728e187daed3c8e657ccbb5230df775237",
+    "images/invoice-duplicate_field-layout-3-none.png": "e5d68ad42eae00380177e3a95de88ba5576feaba1de1bfdfd2c981f107b7126b",
+    "images/invoice-font_mismatch-layout-0-font_mismatch.png": "af96a0a2a7f8e51852967324dda094aec4ba97efcc357b9195dbee40e0ec277d",
+    "images/invoice-font_mismatch-layout-0-none.png": "96280b471ef27045e0fca261203ece39ba252840471840222728fa5c3c50d274",
+    "images/invoice-font_mismatch-layout-1-font_mismatch.png": "1b348be14a4d3b8a0c27898cf6124f6ce6c9d3b0de168357f1407bb3e68a8361",
+    "images/invoice-font_mismatch-layout-1-none.png": "435eeb9e2930f98b9d9a53f051b54c7742ac7ddf35b5c8e98c533ac5b4f6c956",
+    "images/invoice-font_mismatch-layout-2-font_mismatch.png": "0a02673607f78d677eb747594d8b1dfb0fd9674e507033c488a031972279f0ac",
+    "images/invoice-font_mismatch-layout-2-none.png": "8742f5cab0d9f5d3913152f22095f6b15616009bb7688abe7e7532dff59f8d65",
+    "images/invoice-font_mismatch-layout-3-font_mismatch.png": "e94d6ce4eb79aaa2dacd6a490f61d5230576695d88f6d3c82dd99fecc0f2b3cf",
+    "images/invoice-font_mismatch-layout-3-none.png": "3e7942147faeaff140bc32aac6458b7bb44ba3d16cde8265f024b0b759dcbf1e",
+    "protocol.json": "e67ec52c5137885ebcf617d0c3df8f03ad4224f6a6101d25fc2cc05387b5e428"
+  },
+  "raw_predictions": [
+    {
+      "id": "id_card-background_patch-layout-1-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 5.854510309000034
+    },
+    {
+      "id": "bank_statement-background_patch-layout-2-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.543058731000201
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-0-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.1228953690006165
+    },
+    {
+      "id": "bank_statement-background_patch-layout-1-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 3.90357519600002
+    },
+    {
+      "id": "id_card-duplicate_field-layout-3-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.201946906001467
+    },
+    {
+      "id": "invoice-font_mismatch-layout-2-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.102843050000956
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-0-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 3.892023137999786
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-1-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic document, as indicated by the 'SYNTHETIC DOCUMENT - NOT VALID' label at the bottom. There are no obvious formatting issues, such as duplicate field values, font mismatch, background patch, or inconsistent document layout.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 5.543557472001339
+    },
+    {
+      "id": "invoice-background_patch-layout-2-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.2800128779999795
+    },
+    {
+      "id": "invoice-background_patch-layout-0-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with a single line of text, which is not typical for a real invoice. The document does not have any obvious formatting issues such as duplicate field values, font mismatch, background patch, or inconsistent document layout.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 5.377320554000107
+    },
+    {
+      "id": "bank_statement-background_patch-layout-0-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 3.9084333869996044
+    },
+    {
+      "id": "bank_statement-background_patch-layout-0-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic document, as indicated by the 'SYNTHETIC DOCUMENT - NOT VALID' label at the bottom. There are no obvious formatting issues, such as duplicate field values, font mismatch, background patch, or inconsistent document layout.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 5.991664732000572
+    },
+    {
+      "id": "id_card-font_mismatch-layout-0-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 3.9972014039994974
+    },
+    {
+      "id": "id_card-background_patch-layout-0-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 3.968622996000704
+    },
+    {
+      "id": "bank_statement-background_patch-layout-1-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.361154573000022
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-2-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.019402113999604
+    },
+    {
+      "id": "invoice-background_patch-layout-2-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 3.96169568500045
+    },
+    {
+      "id": "id_card-font_mismatch-layout-3-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.426812362000419
+    },
+    {
+      "id": "id_card-duplicate_field-layout-0-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 3.998063204999198
+    },
+    {
+      "id": "bank_statement-background_patch-layout-3-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic document, as indicated by the 'SYNTHETIC DOCUMENT - NOT VALID' label at the bottom. There are no obvious formatting issues, such as duplicate field values, font mismatch, background patch, or inconsistent document layout.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 5.589277003000461
+    },
+    {
+      "id": "invoice-duplicate_field-layout-1-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.311347136999757
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-1-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.13014809500055
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-3-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic document, as indicated by the 'SYNTHETIC DOCUMENT - NOT VALID' label at the bottom. There are no obvious formatting issues, such as duplicate field values, font mismatch, background patch, or inconsistent document layout.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 5.6275044240010175
+    },
+    {
+      "id": "id_card-font_mismatch-layout-2-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.316285544000493
+    },
+    {
+      "id": "invoice-duplicate_field-layout-0-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.213736274999974
+    },
+    {
+      "id": "invoice-font_mismatch-layout-3-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.04815953599973
+    },
+    {
+      "id": "bank_statement-background_patch-layout-2-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.1099529539988
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-3-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document contains no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.091181256999334
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-1-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic document, as indicated by the 'SYNTHETIC DOCUMENT - NOT VALID' label at the bottom. There are no obvious formatting issues, such as duplicate field values, font mismatch, background patch, or inconsistent document layout.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 5.654372935001447
+    },
+    {
+      "id": "invoice-font_mismatch-layout-1-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.114918117000343
+    },
+    {
+      "id": "bank_statement-background_patch-layout-3-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic document, as indicated by the 'SYNTHETIC DOCUMENT - NOT VALID' label at the bottom. There are no obvious formatting issues, such as duplicate field values, font mismatch, background patch, or inconsistent document layout.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 6.383682124000188
+    },
+    {
+      "id": "id_card-font_mismatch-layout-2-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.157195939000303
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-0-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.098241577999943
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-2-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.555686062998575
+    },
+    {
+      "id": "invoice-font_mismatch-layout-3-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.119646036000631
+    },
+    {
+      "id": "invoice-background_patch-layout-3-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.098065131000112
+    },
+    {
+      "id": "invoice-font_mismatch-layout-1-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.5483908699989115
+    },
+    {
+      "id": "id_card-font_mismatch-layout-0-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.18675826299841
+    },
+    {
+      "id": "id_card-duplicate_field-layout-1-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.184191755000938
+    },
+    {
+      "id": "id_card-font_mismatch-layout-1-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.430575353999302
+    },
+    {
+      "id": "invoice-background_patch-layout-1-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.4501731770014885
+    },
+    {
+      "id": "id_card-font_mismatch-layout-1-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.2080906339997455
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-2-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.147946179000428
+    },
+    {
+      "id": "id_card-duplicate_field-layout-2-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.612951993000024
+    },
+    {
+      "id": "id_card-background_patch-layout-0-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.197064893000061
+    },
+    {
+      "id": "id_card-background_patch-layout-2-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.278135803999248
+    },
+    {
+      "id": "id_card-background_patch-layout-1-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.690837496000313
+    },
+    {
+      "id": "invoice-duplicate_field-layout-3-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.217535390000194
+    },
+    {
+      "id": "invoice-background_patch-layout-0-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.2097721559985075
+    },
+    {
+      "id": "id_card-duplicate_field-layout-3-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.565088184999695
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-1-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.293689291998817
+    },
+    {
+      "id": "id_card-duplicate_field-layout-2-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.274318756999492
+    },
+    {
+      "id": "invoice-duplicate_field-layout-2-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.231978773999799
+    },
+    {
+      "id": "id_card-duplicate_field-layout-1-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.6873318730013125
+    },
+    {
+      "id": "invoice-background_patch-layout-3-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.210801212999286
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-0-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic statement with a consistent layout and font style, indicating no issues with formatting.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.59776528600014
+    },
+    {
+      "id": "invoice-duplicate_field-layout-1-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.660535813998649
+    },
+    {
+      "id": "id_card-duplicate_field-layout-0-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with a consistent layout and font style, without any obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.709796170000118
+    },
+    {
+      "id": "id_card-background_patch-layout-2-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.359877717999552
+    },
+    {
+      "id": "invoice-duplicate_field-layout-0-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.670843189000152
+    },
+    {
+      "id": "id_card-font_mismatch-layout-3-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.362135332999969
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-2-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic bank statement with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.302464451999185
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-3-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic document, as indicated by the 'SYNTHETIC DOCUMENT - NOT VALID' label at the bottom. There are no obvious formatting issues, such as duplicate field values, font mismatch, background patch, or inconsistent document layout.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 6.784209895000458
+    },
+    {
+      "id": "invoice-font_mismatch-layout-2-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.294417402999898
+    },
+    {
+      "id": "id_card-background_patch-layout-3-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.30859016300019
+    },
+    {
+      "id": "invoice-font_mismatch-layout-0-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with a total amount of 68,578.00 SGD, and the currency is SGD. The vendor is Ironclad Solutions, and the buyer is Deepak Mishra. The invoice ID is INV-25395, and the date is 20/08/1990.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 7.4306092730003
+    },
+    {
+      "id": "id_card-background_patch-layout-3-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic ID card with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.349322533000304
+    },
+    {
+      "id": "invoice-font_mismatch-layout-0-none",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.490202879000208
+    },
+    {
+      "id": "invoice-duplicate_field-layout-3-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with a single line of text, which is not valid. The document does not contain any duplicate field, font mismatch, background patch, or inconsistent document formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 5.6196969829998125
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-3-font_mismatch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic document, as indicated by the 'SYNTHETIC DOCUMENT - NOT VALID' label at the bottom. There are no obvious formatting issues, such as duplicate field values, font mismatch, background patch, or inconsistent document layout.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 5.905427065999902
+    },
+    {
+      "id": "invoice-duplicate_field-layout-2-duplicate_field",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.767179205000502
+    },
+    {
+      "id": "invoice-background_patch-layout-1-background_patch",
+      "raw": "```json\n{\n  \"issue_type\": \"none\",\n  \"evidence\": \"The document appears to be a synthetic invoice with no obvious formatting issues.\"\n}\n```",
+      "prediction": {
+        "issue_type": "uncertain",
+        "evidence": "Model response was missing or invalid."
+      },
+      "latency_seconds": 4.364774177000072
+    }
+  ],
+  "labels": [
+    {
+      "id": "id_card-background_patch-layout-1-none",
+      "source_id": "id_card-background_patch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/id_card-background_patch-layout-1-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "bank_statement-background_patch-layout-2-background_patch",
+      "source_id": "bank_statement-background_patch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-background_patch-layout-2-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "bank_statement",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-0-none",
+      "source_id": "bank_statement-duplicate_field-layout-0",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-duplicate_field-layout-0-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-background_patch-layout-1-none",
+      "source_id": "bank_statement-background_patch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-background_patch-layout-1-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "id_card-duplicate_field-layout-3-none",
+      "source_id": "id_card-duplicate_field-layout-3",
+      "image": "outputs/consistency-validation-v1/images/id_card-duplicate_field-layout-3-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-font_mismatch-layout-2-none",
+      "source_id": "invoice-font_mismatch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/invoice-font_mismatch-layout-2-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-0-duplicate_field",
+      "source_id": "bank_statement-duplicate_field-layout-0",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-duplicate_field-layout-0-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "bank_statement",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-1-none",
+      "source_id": "bank_statement-duplicate_field-layout-1",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-duplicate_field-layout-1-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "invoice-background_patch-layout-2-none",
+      "source_id": "invoice-background_patch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/invoice-background_patch-layout-2-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "invoice-background_patch-layout-0-background_patch",
+      "source_id": "invoice-background_patch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/invoice-background_patch-layout-0-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "invoice",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-background_patch-layout-0-background_patch",
+      "source_id": "bank_statement-background_patch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-background_patch-layout-0-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "bank_statement",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-background_patch-layout-0-none",
+      "source_id": "bank_statement-background_patch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-background_patch-layout-0-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-font_mismatch-layout-0-none",
+      "source_id": "id_card-font_mismatch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/id_card-font_mismatch-layout-0-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-background_patch-layout-0-background_patch",
+      "source_id": "id_card-background_patch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/id_card-background_patch-layout-0-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "id_card",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-background_patch-layout-1-background_patch",
+      "source_id": "bank_statement-background_patch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-background_patch-layout-1-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "bank_statement",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-2-none",
+      "source_id": "bank_statement-duplicate_field-layout-2",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-duplicate_field-layout-2-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "invoice-background_patch-layout-2-background_patch",
+      "source_id": "invoice-background_patch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/invoice-background_patch-layout-2-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "invoice",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "id_card-font_mismatch-layout-3-font_mismatch",
+      "source_id": "id_card-font_mismatch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/id_card-font_mismatch-layout-3-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "id_card",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-duplicate_field-layout-0-duplicate_field",
+      "source_id": "id_card-duplicate_field-layout-0",
+      "image": "outputs/consistency-validation-v1/images/id_card-duplicate_field-layout-0-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "id_card",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-background_patch-layout-3-none",
+      "source_id": "bank_statement-background_patch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-background_patch-layout-3-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-duplicate_field-layout-1-duplicate_field",
+      "source_id": "invoice-duplicate_field-layout-1",
+      "image": "outputs/consistency-validation-v1/images/invoice-duplicate_field-layout-1-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "invoice",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-1-font_mismatch",
+      "source_id": "bank_statement-font_mismatch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-font_mismatch-layout-1-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "bank_statement",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-3-none",
+      "source_id": "bank_statement-font_mismatch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-font_mismatch-layout-3-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-font_mismatch-layout-2-font_mismatch",
+      "source_id": "id_card-font_mismatch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/id_card-font_mismatch-layout-2-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "id_card",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "invoice-duplicate_field-layout-0-duplicate_field",
+      "source_id": "invoice-duplicate_field-layout-0",
+      "image": "outputs/consistency-validation-v1/images/invoice-duplicate_field-layout-0-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "invoice",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-font_mismatch-layout-3-font_mismatch",
+      "source_id": "invoice-font_mismatch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/invoice-font_mismatch-layout-3-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "invoice",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-background_patch-layout-2-none",
+      "source_id": "bank_statement-background_patch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-background_patch-layout-2-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-3-duplicate_field",
+      "source_id": "bank_statement-duplicate_field-layout-3",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-duplicate_field-layout-3-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "bank_statement",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-1-none",
+      "source_id": "bank_statement-font_mismatch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-font_mismatch-layout-1-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "invoice-font_mismatch-layout-1-none",
+      "source_id": "invoice-font_mismatch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/invoice-font_mismatch-layout-1-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "bank_statement-background_patch-layout-3-background_patch",
+      "source_id": "bank_statement-background_patch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-background_patch-layout-3-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "bank_statement",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-font_mismatch-layout-2-none",
+      "source_id": "id_card-font_mismatch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/id_card-font_mismatch-layout-2-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-0-none",
+      "source_id": "bank_statement-font_mismatch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-font_mismatch-layout-0-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-2-none",
+      "source_id": "bank_statement-font_mismatch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-font_mismatch-layout-2-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "invoice-font_mismatch-layout-3-none",
+      "source_id": "invoice-font_mismatch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/invoice-font_mismatch-layout-3-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-background_patch-layout-3-background_patch",
+      "source_id": "invoice-background_patch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/invoice-background_patch-layout-3-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "invoice",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-font_mismatch-layout-1-font_mismatch",
+      "source_id": "invoice-font_mismatch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/invoice-font_mismatch-layout-1-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "invoice",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "id_card-font_mismatch-layout-0-font_mismatch",
+      "source_id": "id_card-font_mismatch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/id_card-font_mismatch-layout-0-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "id_card",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-duplicate_field-layout-1-none",
+      "source_id": "id_card-duplicate_field-layout-1",
+      "image": "outputs/consistency-validation-v1/images/id_card-duplicate_field-layout-1-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "id_card-font_mismatch-layout-1-font_mismatch",
+      "source_id": "id_card-font_mismatch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/id_card-font_mismatch-layout-1-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "id_card",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "invoice-background_patch-layout-1-none",
+      "source_id": "invoice-background_patch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/invoice-background_patch-layout-1-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "id_card-font_mismatch-layout-1-none",
+      "source_id": "id_card-font_mismatch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/id_card-font_mismatch-layout-1-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-2-font_mismatch",
+      "source_id": "bank_statement-font_mismatch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-font_mismatch-layout-2-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "bank_statement",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "id_card-duplicate_field-layout-2-duplicate_field",
+      "source_id": "id_card-duplicate_field-layout-2",
+      "image": "outputs/consistency-validation-v1/images/id_card-duplicate_field-layout-2-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "id_card",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "id_card-background_patch-layout-0-none",
+      "source_id": "id_card-background_patch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/id_card-background_patch-layout-0-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-background_patch-layout-2-background_patch",
+      "source_id": "id_card-background_patch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/id_card-background_patch-layout-2-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "id_card",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "id_card-background_patch-layout-1-background_patch",
+      "source_id": "id_card-background_patch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/id_card-background_patch-layout-1-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "id_card",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "invoice-duplicate_field-layout-3-none",
+      "source_id": "invoice-duplicate_field-layout-3",
+      "image": "outputs/consistency-validation-v1/images/invoice-duplicate_field-layout-3-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-background_patch-layout-0-none",
+      "source_id": "invoice-background_patch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/invoice-background_patch-layout-0-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-duplicate_field-layout-3-duplicate_field",
+      "source_id": "id_card-duplicate_field-layout-3",
+      "image": "outputs/consistency-validation-v1/images/id_card-duplicate_field-layout-3-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "id_card",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-1-duplicate_field",
+      "source_id": "bank_statement-duplicate_field-layout-1",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-duplicate_field-layout-1-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "bank_statement",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "id_card-duplicate_field-layout-2-none",
+      "source_id": "id_card-duplicate_field-layout-2",
+      "image": "outputs/consistency-validation-v1/images/id_card-duplicate_field-layout-2-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "invoice-duplicate_field-layout-2-none",
+      "source_id": "invoice-duplicate_field-layout-2",
+      "image": "outputs/consistency-validation-v1/images/invoice-duplicate_field-layout-2-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "id_card-duplicate_field-layout-1-duplicate_field",
+      "source_id": "id_card-duplicate_field-layout-1",
+      "image": "outputs/consistency-validation-v1/images/id_card-duplicate_field-layout-1-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "id_card",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "invoice-background_patch-layout-3-none",
+      "source_id": "invoice-background_patch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/invoice-background_patch-layout-3-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-0-font_mismatch",
+      "source_id": "bank_statement-font_mismatch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-font_mismatch-layout-0-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "bank_statement",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-duplicate_field-layout-1-none",
+      "source_id": "invoice-duplicate_field-layout-1",
+      "image": "outputs/consistency-validation-v1/images/invoice-duplicate_field-layout-1-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 1,
+      "benign_style": "bold_values"
+    },
+    {
+      "id": "id_card-duplicate_field-layout-0-none",
+      "source_id": "id_card-duplicate_field-layout-0",
+      "image": "outputs/consistency-validation-v1/images/id_card-duplicate_field-layout-0-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-background_patch-layout-2-none",
+      "source_id": "id_card-background_patch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/id_card-background_patch-layout-2-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "invoice-duplicate_field-layout-0-none",
+      "source_id": "invoice-duplicate_field-layout-0",
+      "image": "outputs/consistency-validation-v1/images/invoice-duplicate_field-layout-0-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-font_mismatch-layout-3-none",
+      "source_id": "id_card-font_mismatch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/id_card-font_mismatch-layout-3-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-2-duplicate_field",
+      "source_id": "bank_statement-duplicate_field-layout-2",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-duplicate_field-layout-2-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "bank_statement",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "bank_statement-duplicate_field-layout-3-none",
+      "source_id": "bank_statement-duplicate_field-layout-3",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-duplicate_field-layout-3-none.png",
+      "issue_type": "none",
+      "doc_type": "bank_statement",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-font_mismatch-layout-2-font_mismatch",
+      "source_id": "invoice-font_mismatch-layout-2",
+      "image": "outputs/consistency-validation-v1/images/invoice-font_mismatch-layout-2-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "invoice",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "id_card-background_patch-layout-3-none",
+      "source_id": "id_card-background_patch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/id_card-background_patch-layout-3-none.png",
+      "issue_type": "none",
+      "doc_type": "id_card",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-font_mismatch-layout-0-font_mismatch",
+      "source_id": "invoice-font_mismatch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/invoice-font_mismatch-layout-0-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "invoice",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "id_card-background_patch-layout-3-background_patch",
+      "source_id": "id_card-background_patch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/id_card-background_patch-layout-3-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "id_card",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-font_mismatch-layout-0-none",
+      "source_id": "invoice-font_mismatch-layout-0",
+      "image": "outputs/consistency-validation-v1/images/invoice-font_mismatch-layout-0-none.png",
+      "issue_type": "none",
+      "doc_type": "invoice",
+      "layout": 0,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-duplicate_field-layout-3-duplicate_field",
+      "source_id": "invoice-duplicate_field-layout-3",
+      "image": "outputs/consistency-validation-v1/images/invoice-duplicate_field-layout-3-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "invoice",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "bank_statement-font_mismatch-layout-3-font_mismatch",
+      "source_id": "bank_statement-font_mismatch-layout-3",
+      "image": "outputs/consistency-validation-v1/images/bank_statement-font_mismatch-layout-3-font_mismatch.png",
+      "issue_type": "font_mismatch",
+      "doc_type": "bank_statement",
+      "layout": 3,
+      "benign_style": "standard"
+    },
+    {
+      "id": "invoice-duplicate_field-layout-2-duplicate_field",
+      "source_id": "invoice-duplicate_field-layout-2",
+      "image": "outputs/consistency-validation-v1/images/invoice-duplicate_field-layout-2-duplicate_field.png",
+      "issue_type": "duplicate_field",
+      "doc_type": "invoice",
+      "layout": 2,
+      "benign_style": "colored_values"
+    },
+    {
+      "id": "invoice-background_patch-layout-1-background_patch",
+      "source_id": "invoice-background_patch-layout-1",
+      "image": "outputs/consistency-validation-v1/images/invoice-background_patch-layout-1-background_patch.png",
+      "issue_type": "background_patch",
+      "doc_type": "invoice",
+      "layout": 1,
+      "benign_style": "bold_values"
+    }
+  ],
+  "backup_sha256": "93c1d5f22a8fc1b16224c9f91c7009383a24694d70971874a37c76599e397424"
+}
