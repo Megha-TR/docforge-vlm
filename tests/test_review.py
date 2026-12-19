@@ -36,3 +36,23 @@ def test_saved_prediction_and_legacy_flags():
             document(invalid,'invoice')
 
 
+def test_extractor_uses_image_and_parses_model_json(monkeypatch):
+    from docforge.review_app import Extractor
+    import docforge.eval.harness
+    calls = []
+    def generate(model,processor,image,max_new_tokens,row):
+        calls.append((image,row))
+        return '```json\n{"doc_type":"invoice","fields":{"invoice_id":"INV-9","total_amount":"120.00","subtotal":null,"tax":null}}\n```'
+    monkeypatch.setattr(docforge.eval.harness,'generate_one',generate)
+    extractor = Extractor()
+    extractor.model,extractor.processor = object(),object()
+    parsed = extractor('current-image.png','invoice')
+    assert parsed['fields']['total_amount']=='120.00'
+    assert calls[0][0]=='current-image.png' and 'subtotal' in calls[0][1]['user_prompt']
+    assert review(parsed,{'fields':{'total_amount':'100'}})['reference_comparison']['mismatch_count']==1
+    with pytest.raises(ValueError):
+        extractor(None,'invoice')
+    with pytest.raises(ValueError):
+        Extractor('invoice-adapter')('current.png','id_card')
+
+

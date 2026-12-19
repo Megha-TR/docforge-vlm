@@ -95,7 +95,15 @@ def build_app(checkpoint=None, extractor=None):
         gr.Markdown('Saved JSON is supplied data: verify that it belongs to the image. '
                     'Missing values need review. Names, dates and IDs compare as text; supported amounts compare numerically.')
         outputs = [parsed,differences,consistency,findings]
-        extract_button.click(extract,[image,kind,expected],[text,*outputs],concurrency_limit=1,api_name='extract_review')
+        controls = [image,kind,text,expected,extract_button,check_button]
+        # Freeze inputs during inference so an older response cannot be shown
+        # alongside a replacement image or a changed reference.
+        pending = extract_button.click(lambda: [gr.update(interactive=False) for _ in controls],
+                                       outputs=controls,queue=False,api_name=False)
+        completed = pending.then(extract,[image,kind,expected],[text,*outputs],
+                                 concurrency_limit=1,api_name='extract_review')
+        completed.then(lambda: [gr.update(interactive=True) for _ in controls],
+                       outputs=controls,queue=False,api_name=False)
         check_button.click(check,[text,expected,kind],outputs,api_name='review_saved')
         image.change(lambda: ('',None,None,None,''),outputs=[text,*outputs],api_name=False)
         kind.change(lambda: ('',None,None,None,''),outputs=[text,*outputs],api_name=False)

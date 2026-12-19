@@ -16,7 +16,8 @@ JSON or click **Extract and review** on a CUDA machine. Paste expected values an
 click **Compare saved JSON — no GPU**. Pasted JSON review works on CPU and never loads model
 weights. No training is started by the application. Image uploads and edits never trigger
 inference. A replacement image clears old extraction/results but preserves the
-reference; click Extract again when ready.
+reference; click Extract again when ready. Inputs are temporarily locked during
+inference to prevent results from being attached to a different image.
 
 Optional: use the existing extraction-only invoice adapter:
 
@@ -74,3 +75,13 @@ is part of this change.
 ```bash
 python -m pytest -q tests
 ```
+
+## Current verification
+
+The running local interface has been checked through its API and browser: amount
+mismatch, matching identifiers, arithmetic evidence, missing operands and image
+replacement preserving the reference. Comparison works without a GPU. The new
+Extractor wiring is covered using controlled model responses. A fresh real-Qwen
+run through this interface is pending because Colab refused GPU allocation due
+to usage limits; no paid compute was purchased. Earlier extraction GPU measurements
+remain documented separately and are not a substitute for this pending check.
