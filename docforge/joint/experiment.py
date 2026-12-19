@@ -121,8 +121,8 @@ def report(cfg):
     run = Path(cfg['run_dir'])
     lines = ['# Joint document experiment', '',
              'Synthetic pilot: capture degradation is benign. Overfit results are excluded.', '',
-             '| System | Split | N | JSON | Schema | Fields exact | Tamper F1 | Tamper accuracy | FPR | Coverage |',
-             '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+             '| System | Split | N | JSON | Schema | Fields exact | Tamper F1 | Tamper accuracy | Edit type | Joint exact | FPR | Coverage |',
+             '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     failures = []
     revisions = set()
     for system in ('zero_shot','joint','extraction'):
@@ -136,11 +136,12 @@ def report(cfg):
         for split in SPLITS:
             m = results.get(split)
             if not m:
-                lines.append(f'| {system} | {split} | pending | pending | pending | pending | pending | pending | pending | pending |')
+                lines.append('| ' + ' | '.join((system, split, *(['pending'] * 10))) + ' |')
                 continue
             vals = [str(m['n'])] + [f"{m[k]:.3f}" if k in m else 'n/a' for k in (
                 'json_parse_rate','schema_valid_rate','field_exact_match','tamper_f1',
-                'tamper_accuracy','false_positive_rate','prediction_coverage')]
+                'tamper_accuracy','tamper_type_accuracy','joint_document_exact_match',
+                'false_positive_rate','prediction_coverage')]
             lines.append('| ' + ' | '.join((system,split,*vals)) + ' |')
             golds = {r['id']:r for r in read_jsonl(run / 'data' / f'{split}.jsonl')}
             predictions = {r['id']:r for r in read_jsonl(run / system / f'preds_{split}.jsonl')}

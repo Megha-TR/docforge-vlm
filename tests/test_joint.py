@@ -61,3 +61,21 @@ def test_bank_periods_are_chronological():
     for _ in range(20):
         start,end=sample_fields('bank_statement')['statement_period'].split(' - ')
         assert datetime.strptime(start,'%d/%m/%Y') <= datetime.strptime(end,'%d/%m/%Y')
+
+
+def test_wrong_or_inconsistent_tamper_types_are_failures():
+    fields = {'vendor':'Example','invoice_id':'INV-1','date':'01/01/2026',
+              'total_amount':'10.00','currency':'INR','buyer':'Example Buyer'}
+    gold = {'id':'a','doc_type':'invoice','fields':fields,'is_tampered':True,
+            'tamper_type':'font_swap+field_paste'}
+    correct = {k:v for k,v in gold.items() if k != 'id'}
+    correct['tamper_type'] = 'field_paste+font_swap'
+    result = score([gold],[correct])
+    assert result['joint_document_exact_match'] == 1
+    assert result['failure_ids'] == []
+    for manipulation in ('font_swap','none+font_swap','font_swap+font_swap'):
+        result = score([gold],[dict(correct,tamper_type=manipulation)])
+        assert result['tamper_accuracy'] == 1
+        assert result['tamper_type_accuracy'] == 0
+        assert result['joint_document_exact_match'] == 0
+        assert result['failure_ids'] == ['a']

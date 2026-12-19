@@ -9,7 +9,7 @@ from docforge.joint.data import OPERATORS
 def score(golds, predictions, extraction_only=False):
     if not golds or len(golds) != len(predictions):
         raise ValueError('Nonempty aligned examples are required')
-    parsed_count = schema_count = doc_hits = covered = tp = fp = fn = tn = 0
+    parsed_count = schema_count = doc_hits = type_hits = joint_hits = covered = tp = fp = fn = tn = 0
     exact = f1 = 0.0
     failures, abstentions = [], []
     for gold, raw in zip(golds, predictions):
@@ -35,8 +35,12 @@ def score(golds, predictions, extraction_only=False):
         if not extraction_only:
             label, manipulation = prediction.get('is_tampered'), prediction.get('tamper_type')
             valid_label = type(label) is bool
-            allowed = isinstance(manipulation, str) and all(t in (*OPERATORS, 'none') for t in manipulation.split('+'))
+            parts = manipulation.split('+') if isinstance(manipulation, str) else []
+            allowed = bool(parts) and (parts == ['none'] or (
+                len(parts) == len(set(parts)) and all(t in OPERATORS for t in parts)))
             schema = schema and valid_label and allowed and ((manipulation == 'none') == (label is False))
+            type_correct = allowed and set(parts) == set(gold.get('tamper_type', '').split('+'))
+            type_hits += type_correct
             if valid_label:
                 covered += 1
                 tp += bool(gold['is_tampered'] and label)
@@ -47,7 +51,10 @@ def score(golds, predictions, extraction_only=False):
                 fn += bool(gold['is_tampered'])
                 abstentions.append(gold['id'])
         schema_count += schema
-        if not schema or not doc_correct or field_score < 1 or (not extraction_only and prediction.get('is_tampered') != gold['is_tampered']):
+        correct = schema and doc_correct and field_score == 1 and (extraction_only or (
+            prediction.get('is_tampered') == gold['is_tampered'] and type_correct))
+        joint_hits += bool(correct)
+        if not correct:
             failures.append(gold['id'])
     n = len(golds)
     metrics = {'n': n, 'json_parse_rate': parsed_count/n, 'schema_valid_rate': schema_count/n,
@@ -58,6 +65,8 @@ def score(golds, predictions, extraction_only=False):
         metrics.update(tamper_precision=precision, tamper_recall=recall,
                        tamper_f1=2*precision*recall/max(precision+recall, 1e-12),
                        tamper_accuracy=(tp+tn)/n,
+                       tamper_type_accuracy=type_hits/n,
+                       joint_document_exact_match=joint_hits/n,
                        false_positive_rate=fp/max(sum(not r['is_tampered'] for r in golds), 1),
                        prediction_coverage=covered/n, abstained_ids=abstentions,
                        tamper_confusion={'tp':tp, 'fp':fp, 'fn':fn, 'tn':tn})
