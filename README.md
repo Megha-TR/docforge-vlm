@@ -1,98 +1,98 @@
 # DocForge-VLM
 
-The current experiment focuses on **structured invoice extraction under capture degradation**:
-four fields, a 16-example learning diagnostic, held-out document layouts, and a
-reproducible OCR / zero-shot Qwen / LoRA comparison.
+DocForge extracts structured fields from synthetic ID cards, invoices and bank
+statements, and studies whether a vision-language model can detect controlled
+content edits. It uses Qwen2-VL-2B-Instruct with LoRA on a T4 GPU.
 
-**Start here: [Extraction-first workflow](docs/EXTRACTION_FIRST.md).**
-The first T4 extraction learning diagnostic passed; held-out comparisons remain pending.
-See [GPU run observations](docs/GPU_RUN_LOG.md) and the
-[corrected joint-task pilot](docs/JOINT_EXPERIMENT.md).
-The original synthetic manipulation experiment below
-is retained for history; it does not establish real-world forgery detection.
+**Current workflow: [corrected joint-task pilot](docs/JOINT_EXPERIMENT.md)** ·
+[GPU observations](docs/GPU_RUN_LOG.md) ·
+[extraction-only experiment](docs/EXTRACTION_FIRST.md)
 
-## Repair status
+## What is implemented
 
-Training, multimodal collation, synthetic labels, and evaluation have been repaired.
-The repair passed 23 CPU regression tests; a fresh Qwen GPU training and evaluation
-run is still required before reporting improved model accuracy. Historical notebook
-outputs are preserved and describe the earlier code.
+- Three document types, four layouts, source-isolated splits, and edit masks.
+- Font replacement, field replacement and copy-move edits. Blur, dimming and JPEG
+  compression are benign capture conditions and do not change the tamper label.
+- Image-aware LoRA training, assistant-only loss, validation-selected checkpoints,
+  gradient/loss logs, and a mandatory small training-set learning check.
+- Zero-shot versus joint LoRA evaluation and a matched extraction-only ablation.
+- Strict JSON/schema checks, field scores, tamper precision/recall/F1, false alarms,
+  coverage, edit-type accuracy, complete-document accuracy and raw failure cases.
+- Config/data/checkpoint fingerprints, source/package provenance, and actual image
+  inference through `scripts/predict.py`.
 
-- [Repair findings and validation plan](docs/REPAIR_NOTES.md)
-- [GPU repair validation notebook](notebooks/DocForge_Repair_Validation.ipynb)
-- CPU checks: `python -m pip install -e . pytest`, then `python -m pytest -q tests`
+The first T4 **extraction learning diagnostic passed on 16 training invoices**.
+Held-out comparisons and the joint GPU experiment are still pending. This does not
+establish improved accuracy, real-world forgery detection, or production KYC
+readiness. See the [run log](docs/GPU_RUN_LOG.md) for measurements and limitations.
 
-## Why this project
+## Run the current pilot
 
-| Capability | What we do |
+Open [DocForge Joint Pilot in Colab](https://colab.research.google.com/github/Megha-TR/docforge-vlm/blob/feat/extraction-first/notebooks/DocForge_Joint_Pilot.ipynb)
+and choose a GPU runtime. The notebook streams stage logs, starts with dataset
+inspection and a learning diagnostic, then runs the comparison and ablation.
+It preserves an existing checkout rather than resetting it.
+
+On a CUDA machine, from the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install -e '.[dev]'
+python -m pytest -q tests
+python scripts/joint_experiment.py prepare
+python scripts/joint_experiment.py check
+# Inspect images and targets, then:
+python scripts/joint_experiment.py overfit
+python scripts/joint_experiment.py baseline
+python scripts/joint_experiment.py train-joint
+python scripts/joint_experiment.py eval-joint
+python scripts/joint_experiment.py train-extraction
+python scripts/joint_experiment.py eval-extraction
+python scripts/joint_experiment.py report
+```
+
+The fixed pilot uses 96 training sources, 24 validation sources, and 12 sources per
+seen/unseen test family, with paired test conditions. It is a debugging experiment
+with small test support. Stages refuse to overwrite existing checkpoints/results;
+choose a fresh run directory when changing the experiment. Dataset generation and
+ordinary regression tests run on CPU; model training/inference require CUDA.
+
+After training, run an actual prediction:
+
+```bash
+python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v4/adapter_joint/best --image path/to/document.png
+```
+
+## Decisions and limits
+
+Qwen2-VL-2B and attention LoRA keep the experiment within a T4 budget. JSON outputs
+make extraction and classification measurable. Synthetic sources provide known edit
+histories and permit layout holdouts, but cannot establish legal authenticity or
+real fraud detection. Masks record synthetic edits; the model does not predict
+localization masks. No confidence calibration or rationale quality is claimed.
+
+Clean/noisy and unseen/adversarial test views share sources, so they are paired
+conditions rather than independent samples. Model selection uses validation loss;
+test results must not be used to tune the model. The extraction-only ablation uses
+identical images and training budgets to measure task interference.
+
+## Repository
+
+| Path | Purpose |
 |---|---|
-| Train (not just call APIs) | SFT + LoRA on Qwen2-VL-2B-Instruct |
-| Document understanding | Structured field extraction as JSON |
-| Forgery / tamper signal | Authentic vs tampered classification + short rationale |
-| Research mindset | Ablations + failure analysis + hard eval splits |
-| Reproducibility | Config-driven train/eval, logged metrics |
+| `docforge/joint/` | Current data, metrics and experiment orchestration |
+| `docforge/extraction/` | Narrow invoice-extraction diagnostic and experiment |
+| `docforge/train/`, `docforge/models/` | Multimodal SFT and LoRA model loading |
+| `configs/`, `scripts/`, `notebooks/` | Reproducible entry points |
+| `tests/` | Regression checks and optional tiny-model integration check |
+| `outputs/` | Generated data, checkpoints and reports; gitignored |
 
-## Project structure
-
-```
-docforge-vlm/
-├── configs/                 # Train & eval YAML configs
-├── data/                    # Generated datasets (gitignored contents)
-├── docforge/
-│   ├── data/                # Synthetic doc + forgery generators
-│   ├── models/              # Model load / LoRA wiring
-│   ├── train/               # SFT training loop
-│   ├── eval/                # Clean / noisy / adversarial harness
-│   └── utils/               # Metrics, I/O, prompts
-├── notebooks/               # Colab training notebook
-├── scripts/                 # CLI entrypoints
-└── outputs/                 # Checkpoints & metrics (gitignored)
-```
-
-## Quick start (local CPU — data + smoke eval)
-
-```bash
-cd docforge-vlm
-python -m venv .venv && source .venv/bin/activate
-pip install -e .
-
-# 1) Generate synthetic dataset (CPU, ~1–2 min)
-python scripts/generate_data.py --config configs/data.yaml
-
-# 2) Smoke-test metrics on a tiny mock prediction file
-python scripts/eval.py --config configs/eval.yaml --predictions data/processed/mock_predictions.jsonl
-```
-
-## Training (GPU required — Colab T4 / Kaggle / cloud)
-
-Local machine has **no NVIDIA GPU**. See **[`docs/GET_A_GPU.md`](docs/GET_A_GPU.md)** for free T4 options.
-
-**Fastest path:**
-
-1. Get a free T4 on [Google Colab](https://colab.research.google.com) or [Kaggle](https://www.kaggle.com)
-2. Open `notebooks/DocForge_Colab_Train.ipynb` (File → Open from GitHub after push)
-3. Set `SMOKE_RUN = True` for the first run, then `False` for full training
-
-Or on any CUDA box:
-
-```bash
-pip install -r requirements.txt
-python scripts/generate_data.py --config configs/data.yaml
-python scripts/train.py --config configs/train_lora.yaml
-python scripts/eval.py --config configs/eval.yaml --checkpoint outputs/lora-qwen2vl-2b
-```
-
-No git? Bundle for upload: `bash scripts/make_colab_zip.sh`
-
-Expected GPU: **T4 16GB** is enough for Qwen2-VL-2B + LoRA (batch size 1–2, grad accum 8).
-
-## Design choices
-
-- **Qwen2-VL-2B** — small enough for T4, strong multimodal baseline, Hugging Face native.
-- **LoRA / PEFT** — portfolio-relevant; full FT is unnecessary and GPU-heavy.
-- **Synthetic data first** — controllable labels for forgery types; swap in real public datasets (FUNSD/SROIE) later.
-- **JSON targets** — forces structured outputs; easy automated scoring.
+The original `DocForge_Colab_Train.ipynb` and saved outputs are historical. Use the
+current pilot above for new work. [Repair notes](docs/REPAIR_NOTES.md) explain the
+prior label/training/evaluation defects; [research notes](docs/RESEARCH_NOTES.md)
+record the project motivation and hypotheses. Historical predictions must never
+be paired with newly generated gold data.
 
 ## License
 
-MIT — for personal portfolio / research learning. Do not claim this as production KYC.
+MIT. Synthetic research/portfolio project; not a production KYC system.
