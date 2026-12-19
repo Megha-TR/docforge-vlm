@@ -1,8 +1,12 @@
 # DocForge-VLM
 
-Research-style project: **LoRA fine-tune an open Vision-Language Model** for KYC-style document field extraction **and** image tamper / forgery detection — with evaluation on clean, noisy, and adversarial inputs.
+The current experiment focuses on **structured invoice extraction under capture degradation**:
+four fields, a 16-example learning diagnostic, held-out document layouts, and a
+reproducible OCR / zero-shot Qwen / LoRA comparison.
 
-Built as portfolio evidence for applied DL roles (document intelligence, identity verification, VLMs) where API-only / RAG-only projects are not enough.
+**Start here: [Extraction-first workflow](docs/EXTRACTION_FIRST.md).**
+GPU measurements are pending. The original synthetic manipulation experiment below
+is retained for history; it does not establish real-world forgery detection.
 
 ## Repair status
 

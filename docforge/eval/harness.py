@@ -9,12 +9,12 @@ from docforge.utils.metrics import evaluate_predictions, extract_json
 from docforge.multimodal import user_messages
 
 
-def generate_one(model, processor, image_path: str, max_new_tokens: int = 512) -> str:
+def generate_one(model, processor, image_path: str, max_new_tokens: int = 512, row: dict | None = None) -> str:
     import torch
     from PIL import Image
 
     image = Image.open(image_path).convert("RGB")
-    messages = user_messages()
+    messages = user_messages(row)
     text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     inputs = processor(text=[text], images=[image], return_tensors="pt")
     device = next(model.parameters()).device

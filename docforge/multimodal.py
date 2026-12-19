@@ -4,11 +4,12 @@ from __future__ import annotations
 from docforge.utils.prompts import SYSTEM_PROMPT, USER_PROMPT
 
 
-def user_messages() -> list[dict]:
+def user_messages(row: dict | None = None) -> list[dict]:
+    row = row or {}
     return [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": row.get("system_prompt", SYSTEM_PROMPT)},
         {"role": "user", "content": [
-            {"type": "image"}, {"type": "text", "text": USER_PROMPT},
+            {"type": "image"}, {"type": "text", "text": row.get("user_prompt", USER_PROMPT)},
         ]},
     ]
 
@@ -23,7 +24,7 @@ def collate_answers(batch: list[dict], processor, max_length: int):
     for row in batch:
         with Image.open(row["image"]) as image:
             images.append(image.convert("RGB"))
-        messages = user_messages()
+        messages = user_messages(row)
         prompts.append(processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True))
         messages = messages + [{"role": "assistant", "content": row["target"]}]
         conversations.append(processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=False))

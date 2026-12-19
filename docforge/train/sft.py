@@ -110,6 +110,11 @@ def train_lora(cfg: dict) -> Path:
         scaler = torch.cuda.amp.GradScaler(enabled=dtype == torch.float16)
 
     global_step = 0
+    history = []
+    def record(entry):
+        history.append(entry)
+        with (out_dir / 'training_history.jsonl').open('a') as handle:
+            handle.write(json.dumps(entry, allow_nan=False) + '\n')
     best_val_loss = float("inf")  # fix #7
     optim.zero_grad(set_to_none=True)
 
@@ -133,16 +138,22 @@ def train_lora(cfg: dict) -> Path:
             if (step + 1) % grad_accum == 0 or step + 1 == len(loader):
                 # fix #15: gradient clipping to prevent loss spikes
                 scaler.unscale_(optim)
-                torch.nn.utils.clip_grad_norm_(
+                grad_norm = torch.nn.utils.clip_grad_norm_(
                     [p for p in model.parameters() if p.requires_grad],
                     max_norm=1.0,
+                    error_if_nonfinite=True,
                 )
                 previous_scale = scaler.get_scale()
+                step_lr = optim.param_groups[0]['lr']
                 scaler.step(optim)
                 scaler.update()
                 if scaler.get_scale() >= previous_scale:
                     global_step += 1
                     scheduler.step()
+                    record({'step': global_step, 'epoch': epoch + 1,
+                                    'last_batch_loss': float(out.loss.detach().cpu()),
+                                    'gradient_norm_before_clip': float(grad_norm),
+                            'learning_rate': step_lr})
                 optim.zero_grad(set_to_none=True)
                 if scaler.get_scale() >= previous_scale and global_step and global_step % int(cfg["save_steps"]) == 0:
                     ckpt = out_dir / f"checkpoint-{global_step}"
@@ -160,6 +171,8 @@ def train_lora(cfg: dict) -> Path:
                 collate_fn=lambda b: collate_sft(b, processor, max_len),
             )
             model.eval()
+            if len(val_ds) == 0:
+                raise ValueError('Validation set is empty')
             val_losses = []
             with torch.no_grad():
                 for vbatch in val_loader:
@@ -167,6 +180,9 @@ def train_lora(cfg: dict) -> Path:
                     with torch.autocast(device_type="cuda", dtype=dtype):
                         val_losses.append(model(**vbatch).loss.item())
             val_loss = sum(val_losses) / max(len(val_losses), 1)
+            if not math.isfinite(val_loss):
+                raise RuntimeError('Nonfinite validation loss')
+            record({'epoch': epoch + 1, 'validation_loss': val_loss})
             print(f"[train] epoch {epoch+1} val_loss={val_loss:.4f}")
             if val_loss < best_val_loss:
                 best_val_loss = val_loss
@@ -189,6 +205,9 @@ def train_lora(cfg: dict) -> Path:
         "steps": global_step,
         "samples": len(train_ds),
         "config": cfg,
+        "history": history,
+        "trainable_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
+        "resolved_model_revision": getattr(getattr(model, 'config', None), '_commit_hash', None),
     }
     (out_dir / "train_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     print(f"[train] DONE — adapter ready at {adapter_cfg}")
