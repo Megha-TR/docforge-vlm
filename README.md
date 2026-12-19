@@ -1,5 +1,15 @@
 # DocForge-VLM
 
+## Current goal: obvious document issues
+
+The scope has been narrowed after the joint tamper-learning diagnostics failed.
+DocForge now provides evidence-based arithmetic/date checks on supplied extracted
+fields and an experimental Qwen visual check for duplicated fields, conspicuous
+font mismatches, and colored background patches. **This reduced goal is not yet
+fully validated.** The visual feasibility run and independent evaluation are pending.
+See [the reduced scope, usage and completion criteria](docs/DOCUMENT_ISSUES.md).
+The older tamper experiments below are retained as research history.
+
 DocForge extracts structured fields from synthetic ID cards, invoices and bank
 statements, and studies whether a vision-language model can detect controlled
 content edits. It uses Qwen2-VL-2B-Instruct with LoRA on a T4 GPU.

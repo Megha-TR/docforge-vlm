@@ -135,3 +135,16 @@ targets, 16 epochs, peak learning rate, and task loss. Effective batch size chan
 from 4 to 1; the cosine schedule spans the new step count. This is a hypothesis,
 not a demonstrated improvement. Full joint and extraction-only training share
 the new update frequency. Pass criteria remain unchanged.
+
+## V7 observed result
+
+Source `8169a085ace56e80b78395d09d1a5c1b954cc624`, T4, 192 updates,
+16 epochs on the same 12 diagnostic images. Field/schema/document type scores
+remained 1.0. Tamper accuracy and type accuracy were .5, recall/precision/F1 0,
+FPR 0, coverage 1.0; TP=0 FP=0 FN=6 TN=6. The extra-update hypothesis did not
+repair learning. Mean latency 9.5629 seconds/image. Gate failed; no downstream
+comparison or ablation ran. Drive backup `joint-pilot-v7-62702b1f.zip` verified as
+`6e285a7011d3df908d3f858c944cb4bc69854a5fb612f5ed305e7c31d2d46039`.
+
+The user then authorized a reduced goal: obvious document issues and consistency
+checking, rather than inferring authenticity. See DOCUMENT_ISSUES.md.

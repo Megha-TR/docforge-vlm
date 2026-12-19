@@ -2,11 +2,13 @@
 
 V6 completed 16 diagnostic epochs on T4 but failed its gate: extraction 100%,
 tamper accuracy 8/12, with four false negatives and no false positives.
-V7 tests four times as many optimizer updates over the same 16 epochs. Source changes are on `feat/extraction-first`;
+V7 completed those extra updates but fell to 50% accuracy and zero tamper recall.
+The current goal is reduced to obvious document issue checking; see DOCUMENT_ISSUES.md.
+Arithmetic/date rules are implemented and tested; visual feasibility is pending. Source changes are on `feat/extraction-first`;
 `main` and its original notebook have not been replaced. GPU artifacts are in
 Google Drive under `MyDrive/DocForge/runs`, outside Git.
 
-## Completion assessment
+## Historical completion assessment (original scope)
 
 An engineering estimate is approximately 85% of the implementation, but only
 65–70% of the original research deliverable. These are subjective scope estimates,
