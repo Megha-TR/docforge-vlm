@@ -22,7 +22,9 @@ content edits. It uses Qwen2-VL-2B-Instruct with LoRA on a T4 GPU.
   inference through `scripts/predict.py`.
 
 The first T4 **extraction learning diagnostic passed on 16 training invoices**.
-Held-out comparisons and the joint GPU experiment are still pending. This does not
+The zero-shot extraction baseline also completed: field exact match was 96.875%
+on seen clean invoices and 100% on the other three small synthetic test views.
+The LoRA comparison and joint GPU experiment are still pending. This does not
 establish improved accuracy, real-world forgery detection, or production KYC
 readiness. See the [run log](docs/GPU_RUN_LOG.md) for measurements and limitations.
 

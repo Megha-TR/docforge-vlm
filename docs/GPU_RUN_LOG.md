@@ -28,9 +28,29 @@ processor, adapter, raw predictions and logs. Its presence in Colab was verified
 transfer through the embedded browser was not verified. Preserve it before ending
 the runtime. This repository does not include model weights or generated datasets.
 
+## Completed zero-shot extraction baseline
+
+The same T4/source/configuration completed all four held-out evaluation views
+(64 images each, 128 distinct sources across paired clean/degraded conditions).
+Every output parsed as JSON and passed the schema check.
+
+| View | Field exact | Document exact | Mean seconds/image |
+|---|---:|---:|---:|
+| Seen clean | 0.96875 | 0.9375 | 4.86495 |
+| Seen degraded | 1.0 | 1.0 | 5.27212 |
+| Unseen clean | 1.0 | 1.0 | 5.32455 |
+| Unseen degraded | 1.0 | 1.0 | 5.31180 |
+
+The four clean failure IDs were `test-00009-clean`, `test-00015-clean`,
+`test-00029-clean`, and `test-00063-clean`. The run preserves their raw responses.
+The near-ceiling baseline means these synthetic invoice fixtures provide little
+room to demonstrate a fine-tuning gain. Better performance on degraded views in
+this small paired dataset is an observation, not a general robustness claim.
+No LoRA improvement has been measured yet.
+
 ## Pending
 
-Held-out extraction baseline/comparison, full extraction training, and the corrected
+The extraction LoRA comparison, full extraction training, and the corrected
 joint-task GPU pilot/ablation remain separate stages. A successful extraction
 memorization check is not evidence of manipulation detection or real-world fraud
 performance. The corrected joint workflow is documented in `JOINT_EXPERIMENT.md`.
