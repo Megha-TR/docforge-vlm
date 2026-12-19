@@ -175,8 +175,21 @@ def evaluate(run):
             output.write(json.dumps(prediction)+'\n')
             output.flush()
             print(f"{len(predictions)}/{len(rows)} {row['id']}: {prediction['prediction']}", flush=True)
+    metrics = summarize(rows, predictions)
+    save_json(run/'metrics.json', metrics)
+    (run/'REPORT.md').write_text('# Obvious document issue feasibility test\n\n'
+        f'Zero-shot Qwen, {len(rows)} images from {len({r["source_id"] for r in rows})} paired synthetic sources. '
+        'One conspicuous issue per altered image. Pairs are correlated. '
+        'This is a feasibility test, not a held-out trained-model or authenticity result. '
+        'Arithmetic/date rules operate separately on supplied fields and are not measured here.\n\n'
+        '```json\n'+json.dumps(metrics,indent=2)+'\n```\n')
+    print(json.dumps(metrics,indent=2), flush=True)
+    return metrics
+
+
+def summarize(rows, predictions):
     metrics = score(rows, predictions)
-    if (run/'protocol.json').exists():
+    if rows and 'doc_type' in rows[0]:
         by_id = {p['id']:p for p in predictions}
         metrics['by_document_type'] = {kind:score([r for r in rows if r['doc_type']==kind],
              [by_id[r['id']] for r in rows if r['doc_type']==kind]) for kind in ('id_card','invoice','bank_statement')}
@@ -194,12 +207,32 @@ def evaluate(run):
             result['retain_for_further_validation'] = exact_positives>=10 and confusion['tn']>=10
             decisions[category] = result
         metrics['by_issue_family'] = decisions
-    save_json(run/'metrics.json', metrics)
-    (run/'REPORT.md').write_text('# Obvious document issue feasibility test\n\n'
-        f'Zero-shot Qwen, {len(rows)} images from {len({r["source_id"] for r in rows})} paired synthetic sources. '
-        'One conspicuous issue per altered image. Pairs are correlated. '
-        'This is a feasibility test, not a held-out trained-model or authenticity result. '
-        'Arithmetic/date rules operate separately on supplied fields and are not measured here.\n\n'
+    return metrics
+
+
+def rescore(run):
+    """Preserve original strict scores; transparently normalize whole JSON fences."""
+    run = Path(run)
+    if (run/'rescored_metrics.json').exists():
+        raise FileExistsError('Rescored output already exists')
+    rows, predictions = read_jsonl(run/'examples.jsonl'), read_jsonl(run/'predictions.jsonl')
+    if len(predictions) != len(rows):
+        raise ValueError('Wait for the complete fixed evaluation before rescoring')
+    metrics = summarize(rows, predictions)
+    def strict_json(raw):
+        try:
+            json.loads(raw)
+            return True
+        except (ValueError, TypeError):
+            return False
+    metrics['strict_json_parse_rate'] = sum(strict_json(p['raw']) for p in predictions)/len(rows)
+    metrics['posthoc_change'] = 'Remove only a single whole-response Markdown JSON fence. Prompt, predictions and labels unchanged. Original metrics.json retained.'
+    save_json(run/'rescored_metrics.json',metrics)
+    save_json(run/'rescoring_environment.json',environment())
+    (run/'RESCORED_REPORT.md').write_text('# Fixed visual issue evaluation: normalized output scoring\n\n'
+        'Original strict scores and all raw outputs are retained. The only posthoc change is accepting '
+        'a whole-response Markdown JSON fence. No prompt or category changes. '
+        '36 paired synthetic sources, 72 images, shared renderer; this does not establish real-document reliability.\n\n'
         '```json\n'+json.dumps(metrics,indent=2)+'\n```\n')
-    print(json.dumps(metrics,indent=2), flush=True)
+    print(json.dumps(metrics,indent=2),flush=True)
     return metrics

@@ -35,6 +35,8 @@ def test_unknown_and_invalid_visual_are_not_clean():
     for raw in ('{}', 'null', 'not json', '{"issue_type":"none","evidence":""}'):
         assert parse_visual(raw)['issue_type'] == 'uncertain'
     assert parse_visual('{"issue_type":"duplicate_field","evidence":"Invoice ID repeated in footer"}')['issue_type'] == 'duplicate_field'
+    assert parse_visual('```json\n{"issue_type":"none","evidence":"No issue"}\n```')['issue_type'] == 'none'
+    assert parse_visual('Explanation\n```json\n{"issue_type":"none","evidence":"No issue"}\n```')['issue_type'] == 'uncertain'
 
 
 def test_feasibility_pairs_and_abstentions(tmp_path):
@@ -66,3 +68,23 @@ def test_validation_balance_and_reproducibility(tmp_path):
     assert Counter(r['doc_type'] for r in rows) == {'id_card':24,'invoice':24,'bank_statement':24}
     assert [r['id'] for r in rows] == [r['id'] for r in other]
     assert all(sha256(a['image'])==sha256(b['image']) for a,b in zip(rows,other))
+
+
+def test_rescore_preserves_original_and_rejects_partial(tmp_path):
+    import json
+    from docforge.consistency.experiment import prepare_validation, rescore
+    from docforge.utils.io import write_jsonl
+    run = tmp_path/'evaluation'
+    rows = prepare_validation(run)
+    predictions = [{'id':r['id'], 'raw':'```json\n'+json.dumps(
+        {'issue_type':r['issue_type'],'evidence':'Controlled test response'})+'\n```'} for r in rows]
+    (run/'metrics.json').write_text('{"original":true}')
+    write_jsonl(run/'predictions.jsonl',predictions[:-1])
+    with pytest.raises(ValueError):
+        rescore(run)
+    write_jsonl(run/'predictions.jsonl',predictions)
+    metrics = rescore(run)
+    assert metrics['category_accuracy'] == 1
+    assert metrics['strict_json_parse_rate'] == 0
+    assert all(m['retain_for_further_validation'] for m in metrics['by_issue_family'].values())
+    assert (run/'metrics.json').read_text() == '{"original":true}'

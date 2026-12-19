@@ -22,6 +22,12 @@ USER_PROMPT = (
 def parse_visual(raw):
     """Invalid model responses are review cases, never clean predictions."""
     try:
+        if isinstance(raw, str):
+            # Accept a single whole-response Markdown fence, never search prose
+            # for a convenient JSON fragment or discard trailing explanations.
+            match = re.fullmatch(r'\s*```(?:json)?\s*\n(.*?)\n```\s*', raw, re.DOTALL)
+            if match:
+                raw = match.group(1)
         result = json.loads(raw)
         if (not isinstance(result, dict) or set(result) != {'issue_type', 'evidence'}
                 or result['issue_type'] not in VISUAL_TYPES
