@@ -5,7 +5,10 @@ four fields, a 16-example learning diagnostic, held-out document layouts, and a
 reproducible OCR / zero-shot Qwen / LoRA comparison.
 
 **Start here: [Extraction-first workflow](docs/EXTRACTION_FIRST.md).**
-GPU measurements are pending. The original synthetic manipulation experiment below
+The first T4 extraction learning diagnostic passed; held-out comparisons remain pending.
+See [GPU run observations](docs/GPU_RUN_LOG.md) and the
+[corrected joint-task pilot](docs/JOINT_EXPERIMENT.md).
+The original synthetic manipulation experiment below
 is retained for history; it does not establish real-world forgery detection.
 
 ## Repair status

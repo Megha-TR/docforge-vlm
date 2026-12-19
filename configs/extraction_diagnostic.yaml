@@ -1,0 +1,31 @@
+run_dir: outputs/extraction-gpu-2epoch
+seed: 42
+num_train: 256
+num_val: 64
+num_test: 64
+model_name_or_path: Qwen/Qwen2-VL-2B-Instruct
+min_pixels: 200704
+max_pixels: 401408
+max_new_tokens: 192
+overfit_epochs: 2
+overfit_min_field_exact_match: 0.95
+overfit_min_schema_valid_rate: 1.0
+training:
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  num_epochs: 5
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0001
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  max_seq_length: 2048
+  save_steps: 100
+  bf16: true
+  gradient_checkpointing: true
