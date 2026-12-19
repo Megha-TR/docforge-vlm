@@ -1,7 +1,7 @@
 [project]
 name = "docforge-vlm"
 version = "0.1.0"
-description = "LoRA fine-tuning of a Vision-Language Model for document field extraction and tamper detection"
+description = "Document image extraction, reference-value comparison and consistency review"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -23,7 +23,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["ruff>=0.5.0", "ipython>=8.0.0", "pytest>=8.0.0"]
-demo = ["gradio>=4.0.0"]
+demo = ["gradio>=5.50.0,<6"]
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]

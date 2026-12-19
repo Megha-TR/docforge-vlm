@@ -1,5 +1,12 @@
 # DocForge project handoff — 19 December 2026
 
+Current workflow: extraction review, image beside JSON, supplied-reference comparison
+and existing consistency checks. Run scripts/review_app.py. Failed visual/tamper
+experiments are archived in docs/archive/README.md. No new GPU training is planned.
+The sections below retain historical research status; their completion percentages
+do not measure the new review workflow.
+
+
 V6 completed 16 diagnostic epochs on T4 but failed its gate: extraction 100%,
 tamper accuracy 8/12, with four false negatives and no false positives.
 V7 completed those extra updates but fell to 50% accuracy and zero tamper recall.

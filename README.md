@@ -1,116 +1,76 @@
 # DocForge-VLM
 
-## Current goal: obvious document issues
+DocForge reads document images with Qwen2-VL, presents structured extraction JSON
+beside the image, compares fields with supplied reference values, and runs
+arithmetic/date consistency checks. It is a document extraction and review prototype.
 
-The scope has been narrowed after the joint tamper-learning diagnostics failed.
-DocForge now provides evidence-based arithmetic/date checks on supplied extracted
-fields and an experimental Qwen visual check for duplicated fields, conspicuous
-font mismatches, and colored background patches. **This reduced goal is not yet
-fully validated.** The fixed 72-image visual test completed: Qwen predicted none for every image
-and missed all 36 issues. No visual category passed the preset screen.
-See [measured visual results](docs/VISUAL_ISSUE_RESULTS.md).
-See [the reduced scope, usage and completion criteria](docs/DOCUMENT_ISSUES.md).
-The older tamper experiments below are retained as research history.
-
-DocForge extracts structured fields from synthetic ID cards, invoices and bank
-statements, and studies whether a vision-language model can detect controlled
-content edits. It uses Qwen2-VL-2B-Instruct with LoRA on a T4 GPU.
-
-**Current workflow: [corrected joint-task pilot](docs/JOINT_EXPERIMENT.md)** ·
-[GPU observations](docs/GPU_RUN_LOG.md) ·
-[extraction-only experiment](docs/EXTRACTION_FIRST.md)
-
-## What is implemented
-
-- Three document types, four layouts, source-isolated splits, and edit masks.
-- Font replacement, field replacement and copy-move edits. Blur, dimming and JPEG
-  compression are benign capture conditions and do not change the tamper label.
-- Image-aware LoRA training, assistant-only loss, validation-selected checkpoints,
-  gradient/loss logs, and a mandatory small training-set learning check.
-- Zero-shot versus joint LoRA evaluation and a matched extraction-only ablation.
-- Strict JSON/schema checks, field scores, tamper precision/recall/F1, false alarms,
-  coverage, edit-type accuracy, complete-document accuracy and raw failure cases.
-- Config/data/checkpoint fingerprints, source/package provenance, and actual image
-  inference through `scripts/predict.py`.
-
-The first T4 **extraction learning diagnostic passed on 16 training invoices**.
-The zero-shot extraction baseline also completed: field exact match was 96.875%
-on seen clean invoices and 100% on the other three small synthetic test views.
-The first joint training diagnostic reached perfect field extraction but only 50%
-tamper accuracy, so its learning gate stopped full training. A longer diagnostic
-was interrupted at the user's request. The completed v6 diagnostic used task-balanced
-loss: field extraction remained 100%, but tamper accuracy was 66.7% (8/12),
-with four missed edits. Its gate also failed. V7 tests more frequent optimizer
-updates on the same diagnostic images; its results are pending.
-The held-out joint LoRA comparison and ablation are still pending. This does not
-establish improved accuracy, real-world forgery detection, or production KYC
-readiness. See the [run log](docs/GPU_RUN_LOG.md) for measurements and limitations.
-See the [project status and technical decisions](docs/PROJECT_STATUS.md) for the
-end-to-end handoff.
-
-## Run the current pilot
-
-Open [DocForge Joint Pilot in Colab](https://colab.research.google.com/github/Megha-TR/docforge-vlm/blob/feat/extraction-first/notebooks/DocForge_Joint_Pilot.ipynb)
-and choose a GPU runtime. The notebook streams stage logs, starts with dataset
-inspection and a learning diagnostic, then runs the comparison and ablation.
-It updates the repaired branch with a fast-forward pull, preserving existing files.
-After image inspection and Drive connection, one pipeline cell runs the stages,
-stops on a failed gate, backs up each stage and produces an actual prediction demo.
-
-On a CUDA machine, from the repository root:
+## Run the review interface
 
 ```bash
-python -m pip install -r requirements.txt
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[demo]'
+python scripts/review_app.py
+```
+
+Open http://127.0.0.1:7860, or use [the Colab review notebook](https://colab.research.google.com/github/Megha-TR/docforge-vlm/blob/feat/extraction-first/notebooks/DocForge_Review.ipynb). Upload an image and either paste its saved extraction
+JSON or click **Extract and review** on a CUDA machine. Paste expected values and
+click **Compare saved JSON — no GPU**. Pasted JSON review works on CPU and never loads model
+weights. No training is started by the application. Image uploads and edits never trigger
+inference. A replacement image clears old extraction/results but preserves the
+reference; click Extract again when ready.
+
+Optional: use the existing extraction-only invoice adapter:
+
+```bash
+python scripts/review_app.py --checkpoint /path/to/extraction-gpu-2epoch/overfit_adapter
+```
+
+The adapter supports the four invoice fields it was trained on. The base-model
+mode supports the three document types and requests optional consistency operands;
+that extended prompt is implemented but has not received a new GPU evaluation.
+
+Example extracted JSON:
+```json
+{"doc_type":"invoice","fields":{"vendor":"Cedar Supplies","invoice_id":"INV-123","subtotal":"100.00","tax":"10.00","total_amount":"150.00"}}
+```
+
+Example reference JSON:
+```json
+{"fields":{"invoice_id":"INV-123","total_amount":"110.00"}}
+```
+
+The review shows the amount mismatch (expected 110, extracted 150) independently
+of the subtotal-plus-tax inconsistency (calculated 110). It retains both values.
+Reference keys that are missing or unreadable in the extraction are unavailable,
+not matches. Empty reference sets need review. Names, identifiers and dates use
+text comparison with outer whitespace ignored. Supported amounts compare as
+Decimals, so 1,000.00 and 1000 match. Other formatting differences require review;
+no identity alias or ambiguous date normalization is inferred.
+
+## Consistency checks
+
+- Invoice subtotal + tax against total_amount (one-cent tolerance).
+- Bank opening_balance + credits - debits against closing_balance.
+- ISO start_date must not follow end_date.
+
+Checks require the necessary operands. Missing values produce not_checked.
+These rules verify supplied/extracted values; their correctness does not establish
+OCR accuracy or the integrity of the reference. The initial invoice rule assumes
+subtotal and tax describe the complete total formula, without unmodelled discounts
+or other adjustments. [Detailed rule contracts](docs/DOCUMENT_ISSUES.md).
+
+## Validation and limitations
+
+Extraction was demonstrated on small synthetic documents. The extraction-only
+invoice diagnostic achieved 100% training-set field exact match; the zero-shot
+invoice test achieved 96.875% field accuracy on its small seen-clean split. These
+are not real-document accuracy estimates or a demonstrated LoRA generalization gain.
+Reference comparison and consistency checks have CPU regression tests.
+
+The current workflow does not use the failed tamper classifiers. Their code,
+notebooks, raw results and Drive backups are retained for reproducibility in the
+[historical experiment archive](docs/archive/README.md). No further GPU training
+is part of this change.
+
+```bash
 python -m pytest -q tests
-python scripts/joint_experiment.py prepare --config configs/joint_update_frequency.yaml
-python scripts/joint_experiment.py check --config configs/joint_update_frequency.yaml
-# Inspect images and targets, then:
-python scripts/run_joint_pipeline.py --config configs/joint_update_frequency.yaml --prepared --backup-dir /path/to/backups
 ```
-
-The fixed pilot uses 96 training sources, 24 validation sources, and 12 sources per
-seen/unseen test family, with paired test conditions. It is a debugging experiment
-with small test support. Stages refuse to overwrite existing checkpoints/results;
-choose a fresh run directory when changing the experiment. Dataset generation and
-ordinary regression tests run on CPU; model training/inference require CUDA.
-
-After training, run an actual prediction:
-
-```bash
-python scripts/predict.py --task joint --checkpoint outputs/joint-pilot-v7/adapter_joint/best --image path/to/document.png
-```
-
-## Decisions and limits
-
-Qwen2-VL-2B and attention LoRA keep the experiment within a T4 budget. JSON outputs
-make extraction and classification measurable. Synthetic sources provide known edit
-histories and permit layout holdouts, but cannot establish legal authenticity or
-real fraud detection. Masks record synthetic edits; the model does not predict
-localization masks. No confidence calibration or rationale quality is claimed.
-
-Clean/noisy and unseen/adversarial test views share sources, so they are paired
-conditions rather than independent samples. Model selection uses validation loss;
-test results must not be used to tune the model. The extraction-only ablation uses
-identical images and training budgets to measure task interference.
-
-## Repository
-
-| Path | Purpose |
-|---|---|
-| `docforge/joint/` | Current data, metrics and experiment orchestration |
-| `docforge/extraction/` | Narrow invoice-extraction diagnostic and experiment |
-| `docforge/train/`, `docforge/models/` | Multimodal SFT and LoRA model loading |
-| `configs/`, `scripts/`, `notebooks/` | Reproducible entry points |
-| `tests/` | Regression checks and optional tiny-model integration check |
-| `outputs/` | Generated data, checkpoints and reports; gitignored |
-
-The original `DocForge_Colab_Train.ipynb` and saved outputs are historical. Use the
-current pilot above for new work. [Repair notes](docs/REPAIR_NOTES.md) explain the
-prior label/training/evaluation defects; [research notes](docs/RESEARCH_NOTES.md)
-record the project motivation and hypotheses. Historical predictions must never
-be paired with newly generated gold data.
-
-## License
-
-MIT. Synthetic research/portfolio project; not a production KYC system.
